@@ -1,7 +1,7 @@
 import cls from 'classnames';
 
 import type { ChatBubbleType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
 
 const ChatBubble = ({
   message,
@@ -13,6 +13,11 @@ const ChatBubble = ({
   footer,
   className
 }: ChatBubbleType) => {
+  const safeAvatarUrl =
+    typeof avatar === 'string' ? sanitizeMediaUrl(avatar, '') : '';
+  const hasAvatar =
+    typeof avatar === 'string' ? Boolean(safeAvatarUrl) : Boolean(avatar);
+
   return (
     <div
       className={cls(
@@ -24,11 +29,11 @@ const ChatBubble = ({
         className
       )}
     >
-      {avatar && (
+      {hasAvatar && (
         <div className='chat-image avatar'>
           <div className='w-10 rounded-full'>
             {typeof avatar === 'string' ? (
-              <img src={sanitizeUrl(avatar, '')} alt='Avatar' />
+              <img src={safeAvatarUrl} alt='Avatar' />
             ) : (
               avatar
             )}

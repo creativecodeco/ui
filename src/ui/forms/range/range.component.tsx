@@ -24,6 +24,16 @@ const Range = forwardRef<HTMLInputElement, RangeType>(
     },
     ref
   ) => {
+    const safeMin = Number.isFinite(min) ? min : 0;
+    const safeMax =
+      Number.isFinite(max) && max >= safeMin ? max : safeMin + 100;
+    const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+    const safeValue =
+      value !== undefined && Number.isFinite(value)
+        ? Math.min(safeMax, Math.max(safeMin, value))
+        : undefined;
+    const isReadOnly = value !== undefined && !onChange;
+
     return (
       <div className={cls('form-control w-full', className)}>
         {label && (
@@ -36,13 +46,17 @@ const Range = forwardRef<HTMLInputElement, RangeType>(
           type='range'
           id={id}
           name={name}
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={onChange}
-          readOnly={value !== undefined && !onChange}
-          disabled={disabled}
+          min={safeMin}
+          max={safeMax}
+          step={safeStep}
+          value={safeValue}
+          onChange={(e) => {
+            if (!disabled && !isReadOnly) {
+              onChange?.(e);
+            }
+          }}
+          aria-readonly={isReadOnly || undefined}
+          disabled={Boolean(disabled || isReadOnly)}
           aria-invalid={Boolean(isError || error) || undefined}
           className={cls('range', {
             [`range-${color}`]: Boolean(color),

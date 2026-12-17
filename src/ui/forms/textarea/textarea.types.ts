@@ -1,7 +1,12 @@
 import type { ColorType, ErrorType, SizeType } from '@/types';
 
 export interface TextAreaType
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, ErrorType {
+  extends
+    Omit<
+      React.TextareaHTMLAttributes<HTMLTextAreaElement>,
+      'dangerouslySetInnerHTML'
+    >,
+    ErrorType {
   label?: string;
   color?: ColorType;
   size?: SizeType;

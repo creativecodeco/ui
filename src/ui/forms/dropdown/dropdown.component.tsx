@@ -19,8 +19,10 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
       name,
       options = [],
       disabled,
+      readOnly,
       onChange,
       onTextChange,
+      onFocus,
       value,
       className,
       ...otherProps
@@ -31,22 +33,35 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
     const [open, setOpen] = useState(false);
     const [valueFilter, setValueFilter] = useState<string | undefined>();
 
-    const refOutside = useRef<HTMLUListElement>(null!);
+    const isLocked = Boolean(disabled || readOnly);
+    const refOutside = useRef<HTMLDivElement>(null!);
 
     const handleClickOutside = () => {
-      const hasOption = options.some(
-        ({ label }) => String(label) === String(valueFilter)
-      );
+      if (!open) {
+        return;
+      }
 
-      if (!hasOption) {
-        setLabel('');
-        onTextChange?.();
+      if (!isLocked) {
+        const hasOption = options.some(
+          ({ label }) => String(label) === String(valueFilter)
+        );
+
+        if (!hasOption) {
+          setLabel('');
+          onTextChange?.();
+        }
       }
 
       setOpen(false);
     };
 
     useOnClickOutside(refOutside, handleClickOutside);
+
+    useEffect(() => {
+      if (isLocked) {
+        setOpen(false);
+      }
+    }, [isLocked]);
 
     useEffect(() => {
       const option = options.find(
@@ -62,31 +77,41 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
       setValueFilter(option.label);
     }, [value, options]);
 
-    const handleFocus = useCallback(() => {
-      if (disabled) {
-        return;
-      }
-      setOpen(true);
-    }, [disabled]);
+    const handleFocus = useCallback(
+      (event: React.FocusEvent<HTMLInputElement>) => {
+        if (isLocked) {
+          return;
+        }
+        setOpen(true);
+        onFocus?.(event);
+      },
+      [isLocked, onFocus]
+    );
 
     const handleSelect = useCallback(
       (option: DropdownOption) => {
+        if (isLocked) {
+          return;
+        }
         onChange?.({
           target: { value: String(option.value) }
         } as React.ChangeEvent<HTMLInputElement>);
         setLabel(option.label);
         setOpen(false);
       },
-      [onChange]
+      [isLocked, onChange]
     );
 
     const handleChange = useCallback(
       ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => {
+        if (isLocked) {
+          return;
+        }
         onTextChange?.(value);
         setValueFilter(value);
         setLabel(value);
       },
-      [onTextChange, setValueFilter]
+      [isLocked, onTextChange]
     );
 
     const filterOptions = useMemo(
@@ -100,24 +125,24 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
     );
 
     return (
-      <div className={cls('block dropdown', className)}>
+      <div ref={refOutside} className={cls('block dropdown', className)}>
         <TextBox
+          {...otherProps}
           name={name}
           tabIndex={0}
           ref={ref}
           disabled={disabled}
+          readOnly={readOnly}
           rightButton
           rightIcon={FaSortDown}
           onFocus={handleFocus}
           onChange={handleChange}
-          {...otherProps}
           value={label}
         />
-        {open && (
+        {open && !isLocked && (
           <ul
             className='z-1 bg-base-100 shadow rounded-box w-full dropdown-content menu'
             id={`options-${name}`}
-            ref={refOutside}
             role='listbox'
             data-testid={`options-${name}`}
           >
@@ -126,6 +151,7 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
                 <button
                   type='button'
                   role='option'
+                  disabled={isLocked}
                   aria-selected={String(option.value) === String(value)}
                   onClick={() => handleSelect(option)}
                   className='w-full text-left'

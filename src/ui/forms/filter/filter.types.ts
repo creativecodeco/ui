@@ -20,6 +20,8 @@ export interface FilterType {
   resetLabel?: string;
   /** Button size variant */
   size?: SizeType;
+  /** Disables all filter options */
+  disabled?: boolean;
   /** Custom CSS classes */
   className?: string;
 }

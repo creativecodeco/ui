@@ -17,7 +17,7 @@
 ## Configuration
 
 > [!NOTE]
-> **Current Version: `v2.7.0`** — This library is designed for **React 19** (`v19.3.1`), **Tailwind CSS v4** (`v4.3.3`), and **DaisyUI v5** (`v5.7.50`), and requires **Node.js 24 LTS** (`>=24.22.1`) and **npm 12** (`>=12.2.1`). The configuration is primarily CSS-first.
+> **Current Version: `v2.8.0`** — This library is designed for **React 19** (`v19.3.1`), **Tailwind CSS v4** (`v4.3.5`), and **DaisyUI v5** (`v5.8.3`), and requires **Node.js 24 LTS** (`>=24.22.1`) and **npm 12** (`>=12.2.1`). The configuration is primarily CSS-first.
 
 ### Install
 
@@ -106,9 +106,9 @@ export default function RootLayout({ children }) {
 - **Layout Components**: Collapse, Divider, Footer, Hero, Join, Mockup, Stack.
 - **Navigation Components**: ActionDropdown, Breadcrumb, Dock, Drawer, Fab, Link, MegaMenu, Menu, Navbar, Pagination, Steps, Tabs.
 - **Form Controls**: Calendar, Checkbox, Dropdown, Fieldset, FileInput, Filter, Label, Otp, Radio, RadioList, Range, Select, TextArea, TextBox, Toggle, Validator (with full `forwardRef` and React Hook Form `Controller` support).
-- **Accessibility & Security**: WAI-ARIA compliant semantics (`aria-invalid`, `role="alert"`, `role="tabpanel"`, keyboard navigation) and OWASP frontend URL sanitization (`sanitizeUrl`).
+- **Accessibility & Security**: WAI-ARIA compliant semantics (`aria-invalid`, `role="alert"`, `role="tabpanel"`, focus trapping, keyboard navigation) and OWASP frontend URL/CSS sanitization (`sanitizeUrl`, `sanitizeMediaUrl`, `sanitizeCssLength`, `sanitizeAspectRatio`).
 - **Theme Support**: Built on DaisyUI with custom CreativeCode semantic branding tokens.
-- **Visual Testing**: Integrated with Storybook 10 and Chromatic 18.
+- **Visual Testing**: Integrated with Storybook 11 and Chromatic 19.
 
 ## Development
 

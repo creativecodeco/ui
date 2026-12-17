@@ -3,7 +3,7 @@ import cls from 'classnames';
 import type { BreadcrumbType } from '@/types';
 import { sanitizeUrl } from '@/utils';
 
-const Breadcrumb = ({ items, className }: BreadcrumbType) => {
+const Breadcrumb = ({ items = [], className }: BreadcrumbType) => {
   return (
     <nav
       aria-label='Breadcrumb'

@@ -57,7 +57,7 @@ const Button = forwardRef<ButtonRef, ButtonType>(
           {iconPosition === 'left' && newIcon}
           {children}
           {withBadge && badge !== undefined && (
-            <Badge size={size} {...badgeProps}>
+            <Badge {...badgeProps} size={size}>
               {badge}
             </Badge>
           )}

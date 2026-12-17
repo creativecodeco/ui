@@ -14,8 +14,18 @@ const ActionDropdown = ({
   size = 'md',
   className
 }: ActionDropdownType) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  };
+
   return (
     <div
+      onKeyDown={handleKeyDown}
       className={cls(
         'dropdown',
         {
@@ -59,7 +69,11 @@ const ActionDropdown = ({
               <button
                 type='button'
                 disabled={item.disabled}
-                onClick={item.onClick}
+                onClick={(e) => {
+                  if (item.disabled) return;
+                  item.onClick?.();
+                  e.currentTarget.blur();
+                }}
               >
                 {item.icon}
                 {item.label}

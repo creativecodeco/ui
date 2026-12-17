@@ -11,5 +11,6 @@ export interface ModalType {
   size?: SizeType;
   position?: ModalPositionType;
   closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
   className?: string;
 }

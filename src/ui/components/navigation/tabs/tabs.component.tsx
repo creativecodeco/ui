@@ -4,7 +4,7 @@ import cls from 'classnames';
 import type { TabsType } from '@/types';
 
 const Tabs = ({
-  items,
+  items = [],
   activeId: controlledActiveId,
   onChange,
   variant = 'bordered',
@@ -12,14 +12,17 @@ const Tabs = ({
   size = 'md',
   className
 }: TabsType) => {
-  const [internalActiveId, setInternalActiveId] = useState(items[0]?.id || '');
+  const [internalActiveId, setInternalActiveId] = useState(
+    () => items.find((item) => !item.disabled)?.id ?? ''
+  );
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const activeId = controlledActiveId ?? internalActiveId;
+  const isControlled = controlledActiveId !== undefined;
+  const activeId = isControlled ? controlledActiveId : internalActiveId;
 
   const handleTabClick = (id: string, disabled?: boolean) => {
     if (disabled) return;
-    if (!controlledActiveId) {
+    if (!isControlled) {
       setInternalActiveId(id);
     }
     onChange?.(id);
@@ -58,7 +61,9 @@ const Tabs = ({
     }
   };
 
-  const activeItem = items.find((item) => item.id === activeId);
+  const activeItem = items.find(
+    (item) => item.id === activeId && !item.disabled
+  );
 
   return (
     <div>
@@ -75,6 +80,7 @@ const Tabs = ({
       >
         {items.map((item, index) => {
           const Icon = item.icon;
+          const isActive = item.id === activeItem?.id;
           return (
             <button
               ref={(el) => {
@@ -83,9 +89,9 @@ const Tabs = ({
               type='button'
               key={item.id}
               role='tab'
-              aria-selected={item.id === activeId}
+              aria-selected={isActive}
               className={cls('tab', {
-                'tab-active': item.id === activeId,
+                'tab-active': isActive,
                 'tab-disabled': item.disabled
               })}
               onClick={() => handleTabClick(item.id, item.disabled)}

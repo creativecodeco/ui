@@ -11,6 +11,8 @@ const Collapse = ({
   icon = 'arrow',
   className
 }: CollapseType) => {
+  const isDisabled = Boolean(close) || (open !== undefined && !onChange);
+
   return (
     <div
       className={cls(
@@ -26,9 +28,13 @@ const Collapse = ({
       <input
         type='checkbox'
         aria-label={typeof title === 'string' ? title : 'Toggle collapse'}
-        checked={open}
-        onChange={onChange}
-        readOnly={open !== undefined && !onChange}
+        checked={close ? false : open}
+        disabled={isDisabled}
+        onChange={(e) => {
+          if (!isDisabled) {
+            onChange?.(e);
+          }
+        }}
       />
       <div className='collapse-title text-base font-medium'>{title}</div>
       <div className='collapse-content text-sm'>{children}</div>

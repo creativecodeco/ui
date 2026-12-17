@@ -1,7 +1,9 @@
 import cls from 'classnames';
 
 import type { HeroType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
+
+const UNSAFE_CSS_URL_CHARS_REGEX = /["'()\\\p{Cc}\p{Cf}]/u;
 
 const Hero = ({
   title,
@@ -13,8 +15,8 @@ const Hero = ({
   className
 }: HeroType) => {
   const safeImage =
-    typeof image === 'string'
-      ? sanitizeUrl(image, '').replace(/["'()\\]/g, '')
+    typeof image === 'string' && !UNSAFE_CSS_URL_CHARS_REGEX.test(image)
+      ? sanitizeMediaUrl(image, '')
       : '';
   const bgStyle = safeImage
     ? { backgroundImage: `url("${safeImage}")` }

@@ -22,9 +22,12 @@ const RadioList = ({
       {options.map((option, index) => (
         <Radio
           key={option.value ?? index}
-          name={name}
-          {...option}
           {...otherOptions}
+          id={option.id ?? `${name}-${String(option.value ?? index)}`}
+          name={name}
+          label={option.label}
+          value={option.value}
+          disabled={Boolean(otherOptions.disabled || option.disabled)}
           checked={String(option.value) === String(value)}
         />
       ))}

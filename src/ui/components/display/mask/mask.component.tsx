@@ -1,7 +1,7 @@
 import cls from 'classnames';
 
 import type { MaskType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
 
 const Mask = ({
   shape = 'squircle',
@@ -11,7 +11,7 @@ const Mask = ({
   className
 }: MaskType) => {
   const maskClass = cls('mask', `mask-${shape}`, className);
-  const safeSrc = src ? sanitizeUrl(src, '') : '';
+  const safeSrc = src ? sanitizeMediaUrl(src, '') : '';
 
   if (safeSrc) {
     return <img src={safeSrc} alt={alt} className={maskClass} />;

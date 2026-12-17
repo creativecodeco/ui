@@ -11,3 +11,4 @@ storybook-static
 *.env
 debug-storybook.log
 dependency-check-report.html
+.storybook/storybook.lock

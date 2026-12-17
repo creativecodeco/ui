@@ -1,12 +1,15 @@
 import type { ColorType, ErrorType, PositionType, SizeType } from '@/types';
 
 export interface CheckboxItemType {
+  id?: string;
   label?: string;
   checked?: boolean;
+  isChecked?: boolean;
   value: string | number;
 }
 
 export interface CheckboxType extends CheckboxItemType, ErrorType {
+  id?: string;
   name: string;
 
   label?: string;

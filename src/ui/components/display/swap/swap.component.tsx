@@ -27,9 +27,12 @@ const Swap = ({
         type='checkbox'
         aria-label='Toggle swap state'
         checked={active}
-        onChange={onChange}
-        readOnly={active !== undefined && !onChange}
-        disabled={disabled}
+        onChange={(e) => {
+          if (!disabled) {
+            onChange?.(e);
+          }
+        }}
+        disabled={disabled || (active !== undefined && !onChange)}
       />
       <div className='swap-on'>{onContent}</div>
       <div className='swap-off'>{offContent}</div>

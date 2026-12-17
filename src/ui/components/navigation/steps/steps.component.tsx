@@ -3,7 +3,7 @@ import cls from 'classnames';
 import type { StepsType } from '@/types';
 
 const Steps = ({
-  items,
+  items = [],
   activeStep = 0,
   vertical = false,
   className

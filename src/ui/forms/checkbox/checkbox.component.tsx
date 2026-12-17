@@ -1,11 +1,12 @@
 import React, { forwardRef } from 'react';
 import cls from 'classnames';
 
-import type { CheckboxItemType, CheckboxRef, CheckboxType } from '@/types';
+import type { CheckboxRef, CheckboxType } from '@/types';
 
 const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
   (
     {
+      id,
       name,
       label,
       isError,
@@ -17,26 +18,31 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
       checked,
       value,
       onChange,
-      className,
-      ...otherProps
+      className
     },
     ref
   ) => {
+    const inputId =
+      id ?? (value !== undefined ? `${name}-${String(value)}` : name);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (disabled) return;
       onChange?.({
+        checked: e.target.checked,
         isChecked: e.target.checked,
         value,
         label
-      } as CheckboxItemType);
+      });
     };
 
     const checkbox = () => (
       <input
-        id={name}
+        id={inputId}
         name={name}
         data-testid={name}
         ref={ref}
         type='checkbox'
+        value={value}
         className={cls('checkbox', className, {
           [`checkbox-color-${color}`]: color,
           [`checkbox-size-${size}`]: size
@@ -44,7 +50,6 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
         disabled={disabled}
         checked={checked}
         onChange={handleChange}
-        {...otherProps}
       />
     );
 
@@ -55,7 +60,7 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
             'cursor-pointer': !disabled,
             'cursor-not-allowed': disabled
           })}
-          htmlFor={name}
+          htmlFor={inputId}
         >
           {position === 'left' && checkbox()}
           {label && <span className='label-text'>{label}</span>}

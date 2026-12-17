@@ -1,6 +1,15 @@
+import { isValidElement } from 'react';
 import cls from 'classnames';
 
 import type { TableType } from '@/types';
+
+const isRenderableCell = (value: unknown): value is React.ReactNode =>
+  value === null ||
+  value === undefined ||
+  typeof value === 'string' ||
+  typeof value === 'number' ||
+  typeof value === 'boolean' ||
+  isValidElement(value);
 
 const Table = <T extends Record<string, unknown>>({
   columns,
@@ -33,19 +42,27 @@ const Table = <T extends Record<string, unknown>>({
         </thead>
         <tbody>
           {data.map((row, rowIndex) => {
+            const rawId = Object.hasOwn(row, 'id') ? row.id : undefined;
+            const rawKey = Object.hasOwn(row, 'key') ? row.key : undefined;
             const rowKey =
-              (row.id as string | number) ??
-              (row.key as string | number) ??
-              `row-${rowIndex}`;
+              typeof rawId === 'string' || typeof rawId === 'number'
+                ? rawId
+                : typeof rawKey === 'string' || typeof rawKey === 'number'
+                  ? rawKey
+                  : `row-${rowIndex}`;
             return (
               <tr key={rowKey} className={cls({ 'row-hover': hover })}>
                 {columns.map((col) => {
-                  const cellValue = row[col.key];
+                  const cellValue = Object.hasOwn(row, col.key)
+                    ? row[col.key]
+                    : undefined;
                   return (
                     <td key={col.key}>
                       {col.render
                         ? col.render(row, rowIndex)
-                        : (cellValue as React.ReactNode)}
+                        : isRenderableCell(cellValue)
+                          ? cellValue
+                          : null}
                     </td>
                   );
                 })}

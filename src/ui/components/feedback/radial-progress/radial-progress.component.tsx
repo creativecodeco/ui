@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
 import type { RadialProgressType } from '@/types';
+import { sanitizeCssLength } from '@/utils';
 
 const RadialProgress = ({
   value,
@@ -10,17 +11,20 @@ const RadialProgress = ({
   children,
   className
 }: RadialProgressType) => {
-  const clampedValue = Math.min(100, Math.max(0, value));
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const clampedValue = Math.min(100, Math.max(0, safeValue));
   const style: React.CSSProperties & Record<string, string | number> = {
     '--value': clampedValue
   };
 
-  if (size) {
-    style['--size'] = size;
+  const safeSize = sanitizeCssLength(size);
+  if (safeSize) {
+    style['--size'] = safeSize;
   }
 
-  if (thickness) {
-    style['--thickness'] = thickness;
+  const safeThickness = sanitizeCssLength(thickness);
+  if (safeThickness) {
+    style['--thickness'] = safeThickness;
   }
 
   return (

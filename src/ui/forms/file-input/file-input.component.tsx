@@ -28,6 +28,13 @@ const FileInput = forwardRef<HTMLInputElement, FileInputType>(
       'file-input-error': hasError
     });
 
+    const {
+      dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
+      type: _type,
+      value: _value,
+      ...safeRestProps
+    } = restProps as Record<string, unknown>;
+
     return (
       <div className='form-control w-full'>
         {label ? (
@@ -36,7 +43,7 @@ const FileInput = forwardRef<HTMLInputElement, FileInputType>(
           </label>
         ) : null}
         <input
-          {...restProps}
+          {...(safeRestProps as React.InputHTMLAttributes<HTMLInputElement>)}
           ref={ref}
           id={id}
           type='file'

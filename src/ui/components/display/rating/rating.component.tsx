@@ -1,6 +1,9 @@
+import { useId } from 'react';
 import cls from 'classnames';
 
 import type { RatingType } from '@/types';
+
+const MAX_RATING_ITEMS = 20;
 
 const Rating = ({
   value = 0,
@@ -12,10 +15,16 @@ const Rating = ({
   shape = 'star-2',
   disabled = false,
   readonly = false,
-  name = 'rating-group',
+  name,
   className
 }: RatingType) => {
-  const itemsCount = half ? max * 2 : max;
+  const generatedId = useId();
+  const groupName = name ?? `rating-group-${generatedId}`;
+  const safeMax = Number.isFinite(max)
+    ? Math.min(Math.max(Math.floor(max), 0), MAX_RATING_ITEMS)
+    : 5;
+  const itemsCount = half ? safeMax * 2 : safeMax;
+  const isLocked = Boolean(disabled || readonly);
 
   return (
     <div
@@ -33,12 +42,12 @@ const Rating = ({
       {/* Hidden input to reset rating to 0 */}
       <input
         type='radio'
-        name={name}
+        name={groupName}
         aria-label='Reset rating'
         className='rating-hidden'
         checked={value === 0}
-        disabled={disabled || readonly}
-        onChange={() => !readonly && onChange?.(0)}
+        disabled={isLocked}
+        onChange={() => !isLocked && onChange?.(0)}
       />
 
       {Array.from({ length: itemsCount }).map((_, idx) => {
@@ -50,12 +59,12 @@ const Rating = ({
           <input
             key={`rating-item-${itemValue}`}
             type='radio'
-            name={name}
+            name={groupName}
             value={itemValue}
-            aria-label={`Rate ${itemValue} out of ${max}`}
+            aria-label={`Rate ${itemValue} out of ${safeMax}`}
             checked={value === itemValue}
-            disabled={disabled || readonly}
-            onChange={() => !readonly && onChange?.(itemValue)}
+            disabled={isLocked}
+            onChange={() => !isLocked && onChange?.(itemValue)}
             className={cls('mask', `mask-${shape}`, {
               'mask-half-1': isHalf1,
               'mask-half-2': isHalf2,
