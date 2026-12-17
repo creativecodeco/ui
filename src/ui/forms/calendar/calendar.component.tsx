@@ -19,10 +19,46 @@ const MONTHS = [
   'December'
 ] as const;
 
-const parseDateParts = (dateStr?: string) => {
-  if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    return { year: y, month: m - 1, day: d };
+interface DateParts {
+  year: number;
+  month: number;
+  day: number;
+}
+
+const getDaysInMonth = (year: number, month: number): number => {
+  const date = new Date(0);
+  date.setFullYear(year, month + 1, 0);
+  return date.getDate();
+};
+
+const getMonthStartDay = (year: number, month: number): number => {
+  const date = new Date(0);
+  date.setFullYear(year, month, 1);
+  return date.getDay();
+};
+
+const parseStrictDate = (dateStr?: string): DateParts | null => {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return null;
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (y < 1 || y > 9999 || m < 1 || m > 12) {
+    return null;
+  }
+  const maxDay = getDaysInMonth(y, m - 1);
+  if (d < 1 || d > maxDay) {
+    return null;
+  }
+  return { year: y, month: m - 1, day: d };
+};
+
+const toComparableDate = (parts: DateParts): number =>
+  parts.year * 10000 + (parts.month + 1) * 100 + parts.day;
+
+const parseDateParts = (dateStr?: string): DateParts => {
+  const parsed = parseStrictDate(dateStr);
+  if (parsed) {
+    return parsed;
   }
   const now = new Date();
   return {
@@ -33,9 +69,10 @@ const parseDateParts = (dateStr?: string) => {
 };
 
 const formatDate = (year: number, month: number, day: number) => {
+  const yyyy = String(year).padStart(4, '0');
   const mm = String(month + 1).padStart(2, '0');
   const dd = String(day).padStart(2, '0');
-  return `${year}-${mm}-${dd}`;
+  return `${yyyy}-${mm}-${dd}`;
 };
 
 const Calendar = ({
@@ -50,14 +87,20 @@ const Calendar = ({
   const [viewYear, setViewYear] = useState<number>(initial.year);
   const [viewMonth, setViewMonth] = useState<number>(initial.month);
 
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const startDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = getDaysInMonth(viewYear, viewMonth);
+  const startDay = getMonthStartDay(viewYear, viewMonth);
 
   const blankSlots = Array.from({ length: startDay }, (_, i) => i);
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
+  const parsedMin = parseStrictDate(minDate);
+  const parsedMax = parseStrictDate(maxDate);
+  const minComparable = parsedMin ? toComparableDate(parsedMin) : null;
+  const maxComparable = parsedMax ? toComparableDate(parsedMax) : null;
+
   const handlePrevMonth = () => {
     if (viewMonth === 0) {
+      if (viewYear <= 1) return;
       setViewMonth(11);
       setViewYear((y) => y - 1);
     } else {
@@ -67,6 +110,7 @@ const Calendar = ({
 
   const handleNextMonth = () => {
     if (viewMonth === 11) {
+      if (viewYear >= 9999) return;
       setViewMonth(0);
       setViewYear((y) => y + 1);
     } else {
@@ -74,9 +118,10 @@ const Calendar = ({
     }
   };
 
-  const isDateDisabled = (dateStr: string) => {
-    if (minDate && dateStr < minDate) return true;
-    if (maxDate && dateStr > maxDate) return true;
+  const isDateDisabled = (year: number, month: number, day: number) => {
+    const current = toComparableDate({ year, month, day });
+    if (minComparable !== null && current < minComparable) return true;
+    if (maxComparable !== null && current > maxComparable) return true;
     return false;
   };
 
@@ -122,7 +167,7 @@ const Calendar = ({
         {days.map((day) => {
           const dateStr = formatDate(viewYear, viewMonth, day);
           const isSelected = value === dateStr;
-          const disabled = isDateDisabled(dateStr);
+          const disabled = isDateDisabled(viewYear, viewMonth, day);
 
           return (
             <button
@@ -130,7 +175,7 @@ const Calendar = ({
               type='button'
               disabled={disabled}
               aria-pressed={isSelected}
-              onClick={() => onChange?.(dateStr)}
+              onClick={() => !disabled && onChange?.(dateStr)}
               className={cls('btn btn-xs btn-square', {
                 [`btn-${color}`]: isSelected,
                 'btn-ghost': !isSelected

@@ -26,7 +26,9 @@ const Indicator = ({
       <span
         className={cls(
           'indicator-item badge',
-          positionClasses[position] || 'indicator-top indicator-end',
+          Object.hasOwn(positionClasses, position)
+            ? positionClasses[position]
+            : 'indicator-top indicator-end',
           {
             [`badge-${color}`]: Boolean(color)
           }

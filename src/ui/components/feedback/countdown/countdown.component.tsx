@@ -9,7 +9,10 @@ const Countdown = ({
   color,
   className
 }: CountdownType) => {
-  const style = { '--value': Math.max(0, value) } as React.CSSProperties;
+  const safeValue = Number.isFinite(value)
+    ? Math.min(99, Math.max(0, Math.trunc(value)))
+    : 0;
+  const style = { '--value': safeValue } as React.CSSProperties;
 
   return (
     <div
@@ -27,7 +30,7 @@ const Countdown = ({
           [`text-${color}`]: Boolean(color)
         })}
       >
-        <span style={style} aria-label={`${value}`} />
+        <span style={style} aria-label={`${safeValue}`} />
       </span>
       {label && (
         <span

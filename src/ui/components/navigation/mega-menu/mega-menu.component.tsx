@@ -10,9 +10,19 @@ const MegaMenu = ({
   vertical = false,
   className
 }: MegaMenuType) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  };
+
   return (
     <nav
       aria-label='Mega menu'
+      onKeyDown={handleKeyDown}
       className={cls(
         'megamenu',
         {
@@ -40,7 +50,7 @@ const MegaMenu = ({
             tabIndex={0}
             className='dropdown-content bg-base-100 rounded-box z-10 p-6 shadow-lg border border-base-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-screen max-w-md sm:max-w-2xl md:min-w-max'
           >
-            {item.columns.map((col, colIdx) => (
+            {(item.columns ?? []).map((col, colIdx) => (
               <div key={col.id ?? colIdx}>
                 {col.title && (
                   <h6 className='font-semibold text-xs uppercase opacity-60 mb-2'>
@@ -48,11 +58,17 @@ const MegaMenu = ({
                   </h6>
                 )}
                 <ul className='menu p-0 gap-1'>
-                  {col.links.map((link, linkIdx) => (
+                  {(col.links ?? []).map((link, linkIdx) => (
                     <li key={link.id ?? linkIdx}>
                       <a
                         href={sanitizeUrl(link.href ?? '#')}
-                        onClick={link.onClick}
+                        onClick={(e) => {
+                          if (!link.href) {
+                            e.preventDefault();
+                          }
+                          link.onClick?.();
+                          e.currentTarget.blur();
+                        }}
                         className='flex flex-col items-start'
                       >
                         <span className='font-medium'>{link.label}</span>

@@ -3,7 +3,19 @@ import cls from 'classnames';
 import type { MenuItemType, MenuType } from '@/types';
 import { sanitizeUrl } from '@/utils';
 
-const renderMenuItem = (item: MenuItemType, index: number) => {
+const MAX_MENU_DEPTH = 10;
+
+const renderMenuItem = (
+  item: MenuItemType,
+  index: number,
+  depth = 0,
+  ancestors: Set<MenuItemType> = new Set(),
+  parentDisabled = false
+): React.ReactNode => {
+  if (depth > MAX_MENU_DEPTH || ancestors.has(item)) {
+    return null;
+  }
+
   const key = item.id ?? index;
 
   if (item.isTitle) {
@@ -14,25 +26,40 @@ const renderMenuItem = (item: MenuItemType, index: number) => {
     );
   }
 
+  const isDisabled = Boolean(parentDisabled || item.disabled);
   const hasSubmenu = Boolean(item.children && item.children.length > 0);
   const itemClasses = cls({
     'menu-active': item.active,
     'menu-focus': item.focus,
-    'menu-disabled': item.disabled
+    'menu-disabled': isDisabled
   });
 
   let content;
   if (hasSubmenu) {
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(item);
+
     content = (
-      <details open>
-        <summary className={itemClasses}>
+      <details open={!isDisabled}>
+        <summary
+          className={itemClasses}
+          aria-disabled={isDisabled || undefined}
+          tabIndex={isDisabled ? -1 : undefined}
+          onClick={isDisabled ? (e) => e.preventDefault() : undefined}
+        >
           {item.icon}
           {item.label}
           {item.badge && <span className='badge badge-sm'>{item.badge}</span>}
         </summary>
         <ul>
           {item.children?.map((child, childIndex) =>
-            renderMenuItem(child, childIndex)
+            renderMenuItem(
+              child,
+              childIndex,
+              depth + 1,
+              nextAncestors,
+              isDisabled
+            )
           )}
         </ul>
       </details>
@@ -40,8 +67,16 @@ const renderMenuItem = (item: MenuItemType, index: number) => {
   } else if (item.href) {
     content = (
       <a
-        href={sanitizeUrl(item.href)}
-        onClick={item.onClick}
+        href={isDisabled ? undefined : sanitizeUrl(item.href)}
+        aria-disabled={isDisabled || undefined}
+        tabIndex={isDisabled ? -1 : undefined}
+        onClick={(e) => {
+          if (isDisabled) {
+            e.preventDefault();
+            return;
+          }
+          item.onClick?.(e);
+        }}
         className={itemClasses}
       >
         {item.icon}
@@ -53,8 +88,14 @@ const renderMenuItem = (item: MenuItemType, index: number) => {
     content = (
       <button
         type='button'
-        onClick={item.onClick}
-        disabled={item.disabled}
+        onClick={(e) => {
+          if (isDisabled) {
+            e.preventDefault();
+            return;
+          }
+          item.onClick?.(e);
+        }}
+        disabled={isDisabled}
         className={itemClasses}
       >
         {item.icon}
@@ -65,7 +106,7 @@ const renderMenuItem = (item: MenuItemType, index: number) => {
   }
 
   return (
-    <li key={key} className={cls({ 'menu-disabled': item.disabled })}>
+    <li key={key} className={cls({ 'menu-disabled': isDisabled })}>
       {content}
     </li>
   );

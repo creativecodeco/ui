@@ -7,14 +7,15 @@ exports[`<Checkbox /> snapshot 1`] = `
   >
     <label
       class="label cursor-pointer"
-      for="test"
+      for="test-test"
     >
       <input
         class="checkbox checkbox-size-md"
         data-testid="test"
-        id="test"
+        id="test-test"
         name="test"
         type="checkbox"
+        value="test"
       />
     </label>
   </div>
@@ -28,7 +29,7 @@ exports[`<Checkbox /> snapshot full props 1`] = `
   >
     <label
       class="label cursor-not-allowed"
-      for="test"
+      for="test-test"
     >
       <span
         class="label-text"
@@ -40,9 +41,10 @@ exports[`<Checkbox /> snapshot full props 1`] = `
         class="checkbox checkbox-color-primary checkbox-size-lg"
         data-testid="test"
         disabled=""
-        id="test"
+        id="test-test"
         name="test"
         type="checkbox"
+        value="test"
       />
       <p
         class="text-error"

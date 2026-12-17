@@ -1,11 +1,16 @@
 import type { ColorType, ErrorType, PositionType, SizeType } from '@/types';
 
 export interface RadioItemType {
+  id?: string;
   label?: string;
   value?: string | number;
+  disabled?: boolean;
+  checked?: boolean;
+  isChecked?: boolean;
 }
 
 export interface RadioType extends RadioItemType, ErrorType {
+  id?: string;
   name: string;
 
   label?: string;

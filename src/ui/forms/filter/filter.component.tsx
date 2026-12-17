@@ -9,16 +9,21 @@ const Filter = ({
   onChange,
   resetLabel = 'All',
   size = 'md',
+  disabled = false,
   className
 }: FilterType) => {
+  const isResetChecked = value === undefined || value === '';
+
   return (
     <div className={cls('filter', className)} role='radiogroup'>
       <input
         type='radio'
         name={name}
+        value=''
         aria-label={resetLabel}
-        checked={!value}
-        onChange={() => onChange?.('')}
+        checked={isResetChecked}
+        disabled={disabled}
+        onChange={() => !disabled && onChange?.('')}
         className={cls('btn filter-reset', {
           [`btn-${size}`]: Boolean(size)
         })}
@@ -28,9 +33,11 @@ const Filter = ({
           key={opt.value}
           type='radio'
           name={name}
+          value={opt.value}
           aria-label={opt.label}
-          checked={value === opt.value}
-          onChange={() => onChange?.(opt.value)}
+          checked={!isResetChecked && value === opt.value}
+          disabled={disabled}
+          onChange={() => !disabled && onChange?.(opt.value)}
           className={cls('btn', {
             [`btn-${size}`]: Boolean(size)
           })}

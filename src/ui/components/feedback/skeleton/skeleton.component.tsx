@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
 import type { SkeletonType } from '@/types';
+import { sanitizeCssLength } from '@/utils';
 
 const Skeleton = ({
   variant = 'rectangular',
@@ -9,10 +10,10 @@ const Skeleton = ({
   className
 }: SkeletonType) => {
   const style: React.CSSProperties = {};
-  if (width !== undefined)
-    style.width = typeof width === 'number' ? `${width}px` : width;
-  if (height !== undefined)
-    style.height = typeof height === 'number' ? `${height}px` : height;
+  const safeWidth = sanitizeCssLength(width);
+  const safeHeight = sanitizeCssLength(height);
+  if (safeWidth !== undefined) style.width = safeWidth;
+  if (safeHeight !== undefined) style.height = safeHeight;
 
   return (
     <div

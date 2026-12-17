@@ -1,7 +1,7 @@
 import cls from 'classnames';
 
 import type { CarouselType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
 
 const Carousel = ({
   items,
@@ -26,22 +26,25 @@ const Carousel = ({
       )}
     >
       {items && items.length > 0
-        ? items.map((item, index) => (
-            <div
-              key={item.id ?? index}
-              className={cls('carousel-item', { 'w-full': fullWidth })}
-            >
-              {item.src ? (
-                <img
-                  src={sanitizeUrl(item.src, '')}
-                  alt={item.alt || `Slide ${index + 1}`}
-                  className={cls({ 'w-full object-cover': fullWidth })}
-                />
-              ) : (
-                item.content
-              )}
-            </div>
-          ))
+        ? items.map((item, index) => {
+            const safeSrc = item.src ? sanitizeMediaUrl(item.src, '') : '';
+            return (
+              <div
+                key={item.id ?? index}
+                className={cls('carousel-item', { 'w-full': fullWidth })}
+              >
+                {safeSrc ? (
+                  <img
+                    src={safeSrc}
+                    alt={item.alt || `Slide ${index + 1}`}
+                    className={cls({ 'w-full object-cover': fullWidth })}
+                  />
+                ) : (
+                  item.content
+                )}
+              </div>
+            );
+          })
         : children}
     </div>
   );

@@ -20,6 +20,11 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaType>(
     },
     ref
   ) => {
+    const {
+      dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
+      ...safeRestProps
+    } = restProps as Record<string, unknown>;
+
     return (
       <div className='form-control w-full'>
         {label && (
@@ -28,6 +33,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaType>(
           </label>
         )}
         <textarea
+          {...(safeRestProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
           ref={ref}
           id={id}
           rows={rows}
@@ -39,7 +45,6 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaType>(
             [`textarea-${size}`]: Boolean(size),
             'textarea-error': Boolean(isError || error)
           })}
-          {...restProps}
         />
         {error && (
           <span role='alert' className='text-xs text-error mt-1'>

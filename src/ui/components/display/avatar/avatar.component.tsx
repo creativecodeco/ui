@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import cls from 'classnames';
 
 import type { AvatarType } from '@/types';
-import { getInitials, isValidUrl } from '@/utils';
+import { getInitials, isValidUrl, sanitizeMediaUrl } from '@/utils';
 
 const Avatar = ({
   isOnline = false,
@@ -13,9 +13,13 @@ const Avatar = ({
   withStatus = false,
   className
 }: AvatarType) => {
-  const isUri = useMemo(() => isValidUrl(src), [src]);
+  const safeSrc = useMemo(
+    () => (isValidUrl(src) ? sanitizeMediaUrl(src, '') : ''),
+    [src]
+  );
+  const isUri = Boolean(safeSrc);
 
-  const letters = useMemo(() => getInitials(src), [src]);
+  const letters = useMemo(() => (isUri ? '' : getInitials(src)), [isUri, src]);
 
   return (
     <div
@@ -37,7 +41,7 @@ const Avatar = ({
         })}
       >
         {!isUri && <span>{letters}</span>}
-        {isUri && <img src={src} alt='Avatar' />}
+        {isUri && <img src={safeSrc} alt='Avatar' />}
       </div>
     </div>
   );

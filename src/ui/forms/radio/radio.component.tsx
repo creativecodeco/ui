@@ -1,11 +1,12 @@
 import React, { forwardRef } from 'react';
 import cls from 'classnames';
 
-import type { RadioRef, RadioItemType, RadioType } from '@/types';
+import type { RadioRef, RadioType } from '@/types';
 
 const Radio = forwardRef<RadioRef, RadioType>(
   (
     {
+      id,
       name,
       label,
       isError,
@@ -17,26 +18,31 @@ const Radio = forwardRef<RadioRef, RadioType>(
       checked,
       value,
       onChange,
-      className,
-      ...otherProps
+      className
     },
     ref
   ) => {
+    const inputId =
+      id ?? (value !== undefined ? `${name}-${String(value)}` : name);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (disabled) return;
       onChange?.({
+        checked: e.target.checked,
         isChecked: e.target.checked,
         value,
         label
-      } as RadioItemType);
+      });
     };
 
     const radio = () => (
       <input
         ref={ref}
-        id={name}
+        id={inputId}
         name={name}
         data-testid={name}
         type='radio'
+        value={value}
         className={cls('radio', className, {
           [`radio-color-${color}`]: color,
           [`radio-size-${size}`]: size
@@ -44,7 +50,6 @@ const Radio = forwardRef<RadioRef, RadioType>(
         disabled={disabled}
         checked={checked}
         onChange={handleChange}
-        {...otherProps}
       />
     );
 
@@ -55,7 +60,7 @@ const Radio = forwardRef<RadioRef, RadioType>(
             'cursor-pointer': !disabled,
             'cursor-not-allowed': disabled
           })}
-          htmlFor={name}
+          htmlFor={inputId}
         >
           {position === 'left' && radio()}
           {label && <span className='label-text'>{label}</span>}

@@ -2,15 +2,18 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import cls from 'classnames';
 
 import type { TextBoxRef, TextBoxType } from '@/types';
+import { sanitizeUrl } from '@/utils';
 
 const TextBox = forwardRef<TextBoxRef, TextBoxType>(
   (
     {
+      id,
       name,
       label,
       isError,
       error,
       disabled,
+      readOnly,
       size = 'md',
       color,
       ghost = false,
@@ -18,17 +21,34 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
       rightIcon: RightIcon,
       rightButton,
       onClick,
+      formAction,
       className,
       ...otherProps
     },
     ref
   ) => {
     const inputRef = useRef<HTMLInputElement>(null);
+    const inputId = id ?? name;
+    const {
+      dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
+      ...safeOtherProps
+    } = otherProps as Record<string, unknown>;
+    const testId =
+      typeof safeOtherProps['data-testid'] === 'string'
+        ? safeOtherProps['data-testid']
+        : name;
+    const safeFormAction =
+      typeof formAction === 'string'
+        ? sanitizeUrl(formAction, '') || undefined
+        : formAction;
 
     useImperativeHandle(ref, () => inputRef.current as TextBoxRef);
 
     return (
-      <label htmlFor={name} className='form-control w-full flex flex-row gap-2'>
+      <label
+        htmlFor={inputId}
+        className='form-control w-full flex flex-row gap-2'
+      >
         {label && (
           <div className='label'>
             <span className='label-text'>{label}</span>
@@ -44,12 +64,13 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
             />
           )}
           <input
+            {...(safeOtherProps as React.InputHTMLAttributes<HTMLInputElement>)}
             ref={inputRef}
-            id={name}
+            id={inputId}
             name={name}
-            data-testid={name}
-            {...otherProps}
-            onClick={(e) => !disabled && onClick?.(e)}
+            data-testid={testId}
+            formAction={safeFormAction}
+            onClick={(e) => !disabled && !readOnly && onClick?.(e)}
             className={cls(
               'input input-bordered w-full',
               `textbox-size-${size}`,
@@ -63,17 +84,22 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
               }
             )}
             disabled={disabled}
+            readOnly={readOnly}
           />
           {RightIcon && (
             <RightIcon
               className={cls('textbox-right-icon', {
                 [`textbox-right-icon-size-${size}`]: size,
-                'cursor-pointer': !disabled && rightButton,
+                'cursor-pointer': !disabled && !readOnly && rightButton,
                 'cursor-not-allowed': disabled
               })}
-              onClick={() =>
-                rightButton && !disabled && inputRef.current?.click()
-              }
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (rightButton && !disabled && !readOnly) {
+                  inputRef.current?.click();
+                }
+              }}
             />
           )}
         </div>

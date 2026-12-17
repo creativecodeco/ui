@@ -1,7 +1,7 @@
 import cls from 'classnames';
 
 import type { AvatarGroupType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
 
 const sizeClasses: Record<string, string> = {
   xs: 'w-6 h-6',
@@ -17,16 +17,26 @@ const AvatarGroup = ({
   size = 'md',
   className
 }: AvatarGroupType) => {
-  const visibleAvatars = max ? avatars.slice(0, max) : avatars;
-  const remainingCount = max && avatars.length > max ? avatars.length - max : 0;
-  const sizeClass = sizeClasses[size] || sizeClasses.md;
+  const safeMax =
+    typeof max === 'number' && Number.isFinite(max) && max >= 0
+      ? Math.floor(max)
+      : undefined;
+  const visibleAvatars =
+    safeMax !== undefined ? avatars.slice(0, safeMax) : avatars;
+  const remainingCount =
+    safeMax !== undefined && avatars.length > safeMax
+      ? avatars.length - safeMax
+      : 0;
+  const sizeClass = Object.hasOwn(sizeClasses, size)
+    ? sizeClasses[size]
+    : sizeClasses.md;
 
   return (
     <div
       className={cls('avatar-group -space-x-6 rtl:space-x-reverse', className)}
     >
       {visibleAvatars.map((avatar, index) => {
-        const safeSrc = avatar.src ? sanitizeUrl(avatar.src, '') : '';
+        const safeSrc = avatar.src ? sanitizeMediaUrl(avatar.src, '') : '';
         return (
           <div key={avatar.id ?? index} className='avatar'>
             <div className={cls('rounded-full', sizeClass)}>

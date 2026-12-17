@@ -12,14 +12,15 @@ exports[`<RadioList /> snapshot 1`] = `
     >
       <label
         class="label justify-start gap-3 cursor-pointer"
-        for="test"
+        for="test-0"
       >
         <input
           class="radio radio-size-md"
           data-testid="test"
-          id="test"
+          id="test-0"
           name="test"
           type="radio"
+          value="0"
         />
         <span
           class="label-text"
@@ -33,14 +34,15 @@ exports[`<RadioList /> snapshot 1`] = `
     >
       <label
         class="label justify-start gap-3 cursor-pointer"
-        for="test"
+        for="test-1"
       >
         <input
           class="radio radio-size-md"
           data-testid="test"
-          id="test"
+          id="test-1"
           name="test"
           type="radio"
+          value="1"
         />
         <span
           class="label-text"
@@ -54,14 +56,15 @@ exports[`<RadioList /> snapshot 1`] = `
     >
       <label
         class="label justify-start gap-3 cursor-pointer"
-        for="test"
+        for="test-2"
       >
         <input
           class="radio radio-size-md"
           data-testid="test"
-          id="test"
+          id="test-2"
           name="test"
           type="radio"
+          value="2"
         />
         <span
           class="label-text"
@@ -75,14 +78,15 @@ exports[`<RadioList /> snapshot 1`] = `
     >
       <label
         class="label justify-start gap-3 cursor-pointer"
-        for="test"
+        for="test-3"
       >
         <input
           class="radio radio-size-md"
           data-testid="test"
-          id="test"
+          id="test-3"
           name="test"
           type="radio"
+          value="3"
         />
         <span
           class="label-text"

@@ -13,12 +13,28 @@ const Link = ({
   onClick,
   className
 }: LinkType) => {
-  const safeRel =
-    target === '_blank'
-      ? Array.from(
-          new Set([...(rel ? rel.split(/\s+/) : []), 'noopener', 'noreferrer'])
-        ).join(' ')
-      : rel;
+  const normalizedTarget = target?.trim().toLowerCase();
+  const opensNewContext = Boolean(
+    normalizedTarget &&
+    normalizedTarget !== '_self' &&
+    normalizedTarget !== '_parent' &&
+    normalizedTarget !== '_top'
+  );
+  const safeRel = opensNewContext
+    ? Array.from(
+        new Set([
+          ...(rel
+            ? rel
+                .split(/\s+/)
+                .filter(
+                  (token) => Boolean(token) && token.toLowerCase() !== 'opener'
+                )
+            : []),
+          'noopener',
+          'noreferrer'
+        ])
+      ).join(' ')
+    : rel;
 
   return (
     <a

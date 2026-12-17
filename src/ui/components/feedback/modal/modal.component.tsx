@@ -1,7 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import cls from 'classnames';
 
 import type { ModalType } from '@/types';
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const Modal = ({
   isOpen,
@@ -12,20 +15,65 @@ const Modal = ({
   size = 'md',
   position,
   closeOnBackdropClick = true,
+  closeOnEscape = true,
   className
 }: ModalType) => {
+  const modalBoxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!isOpen || !onClose) return;
+    if (!isOpen) return;
+
+    const previousFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    modalBoxRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        if (closeOnEscape && onClose && !event.defaultPrevented) {
+          event.preventDefault();
+          onClose();
+        }
+        return;
+      }
+
+      if (event.key === 'Tab' && modalBoxRef.current) {
+        const focusables = Array.from(
+          modalBoxRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          modalBoxRef.current.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !modalBoxRef.current.contains(document.activeElement)
+          ) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !modalBoxRef.current.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocused?.focus();
+    };
+  }, [isOpen, onClose, closeOnEscape]);
 
   if (!isOpen) return null;
 
@@ -39,7 +87,9 @@ const Modal = ({
       aria-label={typeof title === 'string' ? title : 'Modal dialog'}
     >
       <div
-        className={cls('modal-box w-11/12', className, {
+        ref={modalBoxRef}
+        tabIndex={-1}
+        className={cls('modal-box w-11/12 outline-none', className, {
           'max-w-xs': size === 'xs',
           'max-w-sm': size === 'sm',
           'max-w-lg': size === 'md',
@@ -61,9 +111,10 @@ const Modal = ({
         <div className='py-2'>{children}</div>
         {actions && <div className='modal-action'>{actions}</div>}
       </div>
-      {closeOnBackdropClick && (
+      {closeOnBackdropClick && onClose && (
         <button
           type='button'
+          tabIndex={-1}
           className='modal-backdrop'
           onClick={onClose}
           data-testid='modal-backdrop'

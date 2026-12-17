@@ -21,6 +21,8 @@ const Toggle = forwardRef<HTMLInputElement, ToggleType>(
     },
     ref
   ) => {
+    const isReadOnly = checked !== undefined && !onChange;
+
     return (
       <div className='form-control'>
         <label
@@ -36,9 +38,13 @@ const Toggle = forwardRef<HTMLInputElement, ToggleType>(
             id={id}
             name={name}
             checked={checked}
-            onChange={onChange}
-            readOnly={checked !== undefined && !onChange}
-            disabled={disabled}
+            onChange={(e) => {
+              if (!disabled && !isReadOnly) {
+                onChange?.(e);
+              }
+            }}
+            aria-readonly={isReadOnly || undefined}
+            disabled={Boolean(disabled || isReadOnly)}
             aria-invalid={Boolean(isError || error) || undefined}
             className={cls('toggle', className, {
               [`toggle-${color}`]: color,

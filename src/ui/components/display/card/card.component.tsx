@@ -1,7 +1,7 @@
 import cls from 'classnames';
 
 import type { CardType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { sanitizeMediaUrl } from '@/utils';
 
 const Card = ({
   children,
@@ -19,7 +19,7 @@ const Card = ({
   glass,
   className
 }: CardType) => {
-  const safeImage = image ? sanitizeUrl(image, '') : '';
+  const safeImage = image ? sanitizeMediaUrl(image, '') : '';
 
   return (
     <div

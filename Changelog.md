@@ -2,6 +2,53 @@
 
 # Changelog
 
+## v2.8.0 - Deep Component Security Hardening, Dependency Upgrades & Cleanup
+
+### 🔒 Security Hardening
+
+- **URL & CSS Sanitization (`src/utils/string.utils.ts`)**:
+  - Harden `sanitizeUrl` to strip Unicode format characters (`\p{Cf}`) and reject protocol-relative (`//`) and backslash-prefixed (`/\`, `\\`) open-redirect URLs.
+  - Add `sanitizeMediaUrl` (strictly allowing `http:`, `https:`, and safe relative paths; blocking `mailto:`/`tel:`/`data:`/`javascript:`/`//`), `sanitizeCssLength`, and `sanitizeAspectRatio`.
+  - Reject control/format characters in `isValidUrl` and harden `getInitials` with runtime type guards and a 2-character cap.
+- **Layout & Feedback Components**:
+  - `Hero`: Reject unsafe CSS URL characters (`["'()\\]` and control/format chars) **before** `sanitizeMediaUrl` to close CWE-180 split-quote `data:` URI bypasses.
+  - `RadialProgress`, `Diff`, `Skeleton`: Validate inline style props (`size`, `thickness`, `aspectRatio`, `width`, `height`) to prevent React 19 SSR inline CSS injection.
+  - `Countdown`, `Progress`: Normalize finite numeric bounds and align `Countdown` `aria-label` with the clamped display value.
+  - `Modal`: Add focus trap, focus restoration, optional `closeOnEscape` prop, `event.defaultPrevented` respect on `Escape`, and gate backdrop button rendering on `onClose`.
+  - `Collapse`: Properly disable checkbox interaction and guard `onChange` when `close={true}` or read-only.
+- **Display Components**:
+  - `Button` & `useSafeButtonProps`: Disable native `<button>` and set `aria-busy` while `loading={true}`, prevent duplicate form submission / keyboard & pointer handler bypasses, strip `dangerouslySetInnerHTML`, sanitize string `formAction`, and place `badgeProps` before `size`.
+  - `Rating` & `Swap`: Clamp `Rating` `max` (`<= 20`) to prevent client/SSR DoS, generate unique default radio group names with `useId()`, and guard `onChange` against `disabled`.
+  - `Avatar`, `AvatarGroup`, `Card`, `Carousel`, `ChatBubble`, `HoverGallery`, `Mask`: Use `sanitizeMediaUrl`, prevent empty `<img src="">` self-requests, normalize `AvatarGroup` `max >= 0`, and use `Object.hasOwn` on class maps.
+  - `Indicator` & `Table`: Protect against prototype-chain lookups with `Object.hasOwn`, validate primitive `rowKey` values, and guard non-renderable cell objects.
+- **Navigation Components**:
+  - `Menu`: Enforce max recursion depth (`10`) with branch cycle detection, disable `href`/`onClick`/focus on `disabled` items, and propagate `disabled` into submenus.
+  - `Pagination`: Implement windowed pagination with ellipsis for large `totalPages` (preventing client/SSR DoS) and guard `NaN`/out-of-bounds navigation.
+  - `Link`: Enforce `noopener noreferrer` case-insensitively and for named browsing context targets, stripping `opener` tokens.
+  - `Tabs`: Prevent rendering disabled tab panels on mount or controlled selection and fix empty-string controlled detection.
+  - `Drawer`, `ActionDropdown`, `MegaMenu`, `Fab`, `Breadcrumb`, `Steps`: Add `role="dialog"`, `inert` when closed, focus trapping/restoration in `Drawer`, `Escape` dismissal across CSS overlays, accessible `<button>` close control in `Fab`, and `items = []` runtime defaults.
+- **Form Controls**:
+  - `Otp`: Clamp `length` (`1..32`), sanitize numeric input/paste, guard `disabled`, and disable spellcheck/autocorrect.
+  - `RadioList`, `Radio`, `Checkbox`: Generate unique per-input `id`/`htmlFor` associations (fixing radio label mis-selection), allowlist option props, preserve per-option `disabled`, emit both `checked` and `isChecked`, and add `value` attributes.
+  - `Dropdown`: Enforce `readOnly`, close and disable options when locked, fix prop spread ordering, and scope `useOnClickOutside` to the root container.
+  - `Calendar`: Strict calendar date validation, 4-digit year padding, and numeric `minDate`/`maxDate` comparison.
+  - `TextBox`, `TextArea`, `FileInput`, `Range`, `Filter`, `Toggle`: Strip `dangerouslySetInnerHTML` and enforce safe prop spread ordering, prevent `TextBox` `RightIcon` double-click/bypass, validate finite `Range` bounds, add `value` and `disabled` to `Filter`, and use `aria-readonly` + `disabled` guards on `Range`/`Toggle`.
+- **Regression Tests**: Expand `string.utils.test.ts` and add `src/ui/security.test.tsx` (275 passing tests across 71 test suites).
+
+### ☝🏻 Upgrade
+
+- Upgrade `storybook`, `@storybook/addon-docs`, `@storybook/addon-links`, and `@storybook/react-webpack5` to `v11.0.7` (and `@storybook/addon-webpack5-compiler-swc` to `v4.0.7`)
+- Upgrade `chromatic` to `v19.0.1` and `@chromatic-com/storybook` to `v5.6.1`
+- Upgrade `@testing-library/jest-dom` to `v8.0.0`
+- Upgrade `tailwindcss` and `@tailwindcss/postcss` to `v4.3.5`, `postcss` to `v8.5.35`, `react-hook-form` to `v7.93.0`, and `daisyui` to `v5.8.3`
+- Upgrade `eslint` to `v10.17.0`, `eslint-config-prettier` to `v10.2.0`, `typescript-eslint` to `v8.76.0`, `prettier` to `v3.10.3`, `cpx2` to `v9.1.1`, `tsc-alias` to `v1.9.12`, `globals` to `v17.15.0`, `@types/node` to `v26.6.12`, `@types/react` to `v19.3.4`, and `packageManager` to `npm@12.2.3`
+
+### 🧹 Maintenance & Cleanup
+
+- Remove 11 unused `devDependencies` (`@babel/core`, `@babel/preset-env`, `@babel/preset-react`, `@babel/preset-typescript`, `@jest/globals`, `@testing-library/user-event`, `eslint-plugin-storybook`, `jest-transform-css`, `prop-types`, `string-width`, `ts-node`) and orphaned `.babelrc.json`.
+- Remove 7 obsolete `overrides` from `package.json` (`braces`, `flat-cache`, `glob`, `js-yaml`, `jsdom`, `tsc-alias > chokidar`, `webpack-dev-middleware`), keeping only `eslint-plugin-react > eslint` (`$eslint`) and reducing total resolved packages from 1,083 to 901 with 0 high/critical audit vulnerabilities.
+- Ignore `.storybook/storybook.lock` in `.gitignore` and normalize `chromatic` script flag.
+
 ## v2.7.0 - Full DaisyUI v5 Specification Alignment, Combinations, Stories & Unit Tests
 
 ### 👾 Feature & DaisyUI v5 Alignment

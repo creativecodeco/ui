@@ -11,8 +11,18 @@ const Fab = ({
   closeIcon,
   className
 }: FabType) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  };
+
   return (
     <div
+      onKeyDown={handleKeyDown}
       className={cls(
         'fab',
         {
@@ -49,7 +59,14 @@ const Fab = ({
       )}
       {closeIcon && (
         <div className='fab-close'>
-          <span className='btn btn-circle btn-lg btn-error'>{closeIcon}</span>
+          <button
+            type='button'
+            aria-label='Close actions'
+            onClick={(e) => e.currentTarget.blur()}
+            className='btn btn-circle btn-lg btn-error'
+          >
+            {closeIcon}
+          </button>
         </div>
       )}
       {actions.map((action, index) => (
