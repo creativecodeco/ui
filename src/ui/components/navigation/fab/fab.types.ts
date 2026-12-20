@@ -1,4 +1,4 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
 export interface FabActionType {
   /** Unique identifier for the speed-dial action */
@@ -13,7 +13,7 @@ export interface FabActionType {
   color?: ColorType;
 }
 
-export interface FabType {
+export interface FabType extends SafeHtmlProps<HTMLDivElement, 'color'> {
   /** Primary icon shown on the FAB trigger button */
   icon?: React.ReactNode;
   /** Color variant of the main FAB button */

@@ -1,7 +1,9 @@
-.accordion-type-arrow {
-  @apply collapse-arrow;
-}
+@layer components {
+  .accordion-type-arrow {
+    @apply collapse-arrow;
+  }
 
-.accordion-type-plus {
-  @apply collapse-plus;
+  .accordion-type-plus {
+    @apply collapse-plus;
+  }
 }

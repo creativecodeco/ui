@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export interface FooterLinkType {
   /** Unique identifier for the link */
   id?: React.Key;
@@ -5,6 +7,10 @@ export interface FooterLinkType {
   label: React.ReactNode;
   /** Optional href URL */
   href?: string;
+  /** Optional link target */
+  target?: string;
+  /** Optional link rel attribute */
+  rel?: string;
   /** Optional click callback */
   onClick?: () => void;
 }
@@ -20,7 +26,7 @@ export interface FooterSectionType {
   content?: React.ReactNode;
 }
 
-export interface FooterType {
+export interface FooterType extends SafeHtmlProps<HTMLElement, 'children'> {
   /** Array of footer column sections */
   sections?: FooterSectionType[];
   /** Brand or leading aside content */

@@ -123,4 +123,53 @@ describe('<Dropdown />', () => {
 
     expect(onTextChangeMock).toHaveBeenCalledWith('Option');
   });
+
+  it('supports WAI-ARIA combobox keyboard navigation and Escape restore', () => {
+    const onChangeMock = jest.fn();
+    const { getByTestId } = render(
+      <Dropdown
+        name='test'
+        options={options}
+        value='1'
+        onChange={onChangeMock}
+      />
+    );
+    const input = getByTestId('test');
+    expect(input).toHaveAttribute('role', 'combobox');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', 'option-test-0');
+
+    fireEvent.keyDown(input, { key: 'End' });
+    expect(input).toHaveAttribute('aria-activedescendant', 'option-test-4');
+
+    fireEvent.keyDown(input, { key: 'Home' });
+    expect(input).toHaveAttribute('aria-activedescendant', 'option-test-0');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onChangeMock).toHaveBeenCalledWith({ target: { value: '1' } });
+    expect(screen.queryByTestId('options-test')).not.toBeInTheDocument();
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'option 3' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByText('Option 3')).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByTestId('options-test')).not.toBeInTheDocument();
+    expect((input as HTMLInputElement).value).toBe('Option 1');
+  });
+
+  it('toggles listbox via chevron button', () => {
+    render(<Dropdown name='test' options={options} />);
+    const toggleBtn = screen.getByRole('button', { name: 'Open options' });
+    fireEvent.click(toggleBtn);
+    expect(screen.getByTestId('options-test')).toBeInTheDocument();
+    const closeBtn = screen.getByRole('button', { name: 'Close options' });
+    fireEvent.click(closeBtn);
+    expect(screen.queryByTestId('options-test')).not.toBeInTheDocument();
+  });
 });

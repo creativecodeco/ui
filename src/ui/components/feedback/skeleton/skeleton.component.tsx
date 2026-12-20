@@ -1,31 +1,47 @@
 import cls from 'classnames';
 
 import type { SkeletonType } from '@/types';
-import { sanitizeCssLength } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeCssLength } from '@/utils';
 
 const Skeleton = ({
+  ref,
   variant = 'rectangular',
   width,
   height,
-  className
+  children,
+  className,
+  style: userStyle,
+  ...restProps
 }: SkeletonType) => {
-  const style: React.CSSProperties = {};
+  const style: React.CSSProperties = { ...userStyle };
   const safeWidth = sanitizeCssLength(width);
   const safeHeight = sanitizeCssLength(height);
   if (safeWidth !== undefined) style.width = safeWidth;
   if (safeHeight !== undefined) style.height = safeHeight;
 
+  const hasTextChildren = variant === 'text' && Boolean(children);
+
   return (
     <div
-      aria-hidden='true'
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      aria-hidden={!hasTextChildren || undefined}
       style={style}
       className={cls('skeleton', className, {
-        'skeleton-text': variant === 'text',
+        'skeleton-text': hasTextChildren,
         'rounded-full': variant === 'circular',
-        'h-4 w-full': variant === 'text' && !height,
-        'h-32 w-full': variant === 'rectangular' && !height
+        'w-12': variant === 'circular' && !safeWidth,
+        'h-12': variant === 'circular' && !safeHeight,
+        'w-full':
+          (variant === 'text' || variant === 'rectangular') &&
+          !safeWidth &&
+          !hasTextChildren,
+        'h-4': variant === 'text' && !safeHeight && !hasTextChildren,
+        'h-32': variant === 'rectangular' && !safeHeight
       })}
-    />
+    >
+      {children}
+    </div>
   );
 };
 

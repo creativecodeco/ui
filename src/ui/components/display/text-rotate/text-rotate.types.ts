@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export interface TextRotateItemType {
   /** Unique identifier for the rotating item */
   id?: React.Key;
@@ -7,7 +9,7 @@ export interface TextRotateItemType {
   className?: string;
 }
 
-export interface TextRotateType {
+export interface TextRotateType extends SafeHtmlProps<HTMLSpanElement> {
   /** Array of rotating text items or strings */
   items: (string | TextRotateItemType)[];
   /** Optional animation duration CSS class (e.g. 'duration-6000') */

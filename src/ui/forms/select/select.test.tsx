@@ -44,4 +44,19 @@ describe('<Select />', () => {
     expect(screen.getByLabelText('Framework')).toHaveClass('select-error');
     expect(screen.getByText('Selection required')).toBeInTheDocument();
   });
+
+  it('auto-generates id, links aria-describedby, and selects placeholder by default when uncontrolled', () => {
+    render(
+      <Select
+        label='Library'
+        placeholder='Choose one'
+        options={options}
+        error='Pick a library'
+      />
+    );
+    const select = screen.getByLabelText('Library') as HTMLSelectElement;
+    const alert = screen.getByRole('alert');
+    expect(select.value).toBe('');
+    expect(select).toHaveAttribute('aria-describedby', alert.id);
+  });
 });

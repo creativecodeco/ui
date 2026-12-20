@@ -1,9 +1,17 @@
-import type { ColorButtonType, PositionType, SizeType } from '@/types';
+import type {
+  ColorButtonType,
+  PositionType,
+  SafeHtmlProps,
+  SizeType
+} from '@/types';
 import type { IconType } from 'react-icons';
 
 export type BadgeVariantType = 'outline' | 'dash' | 'soft' | 'ghost';
 
-export interface BadgeType {
+export interface BadgeType extends SafeHtmlProps<
+  HTMLSpanElement,
+  'children' | 'color'
+> {
   children: React.ReactNode;
 
   color?: ColorButtonType;

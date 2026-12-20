@@ -53,7 +53,7 @@ describe('<TextBox />', () => {
 
     expect(container.querySelector('svg')).toBeInTheDocument();
     expect(container.querySelector('input')?.className).toEqual(
-      'input input-bordered w-full textbox-size-md textbox-with-left-icon'
+      'input w-full textbox-size-md textbox-with-left-icon'
     );
   });
 
@@ -62,7 +62,7 @@ describe('<TextBox />', () => {
 
     expect(container.querySelector('svg')).toBeInTheDocument();
     expect(container.querySelector('input')?.className).toEqual(
-      'input input-bordered w-full textbox-size-md textbox-with-right-icon'
+      'input w-full textbox-size-md textbox-with-right-icon'
     );
   });
 
@@ -83,7 +83,7 @@ describe('<TextBox />', () => {
     const { container } = render(<TextBox name='test' color='primary' />);
 
     expect(container.querySelector('input')?.className).toEqual(
-      'input input-bordered w-full textbox-size-md textbox-color-primary'
+      'input w-full textbox-size-md textbox-color-primary'
     );
   });
 
@@ -93,7 +93,31 @@ describe('<TextBox />', () => {
     );
 
     expect(container.querySelector('input')?.className).toEqual(
-      'input input-bordered w-full textbox-size-xl input-ghost textbox-color-neutral'
+      'input w-full textbox-size-xl input-ghost textbox-color-neutral'
     );
+  });
+
+  it('links label via htmlFor, sets ARIA error attributes, and supports onRightButtonClick', () => {
+    const onRightButtonClick = jest.fn();
+    const { getByLabelText, getByRole } = render(
+      <TextBox
+        name='email'
+        label='Email address'
+        error='Invalid email'
+        rightIcon={FaAdn}
+        rightButton
+        rightButtonLabel='Clear email'
+        onRightButtonClick={onRightButtonClick}
+      />
+    );
+
+    const input = getByLabelText('Email address');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAttribute('aria-describedby', 'email-error');
+    expect(getByRole('alert')).toHaveTextContent('Invalid email');
+
+    const actionButton = getByRole('button', { name: 'Clear email' });
+    fireEvent.click(actionButton);
+    expect(onRightButtonClick).toHaveBeenCalledTimes(1);
   });
 });

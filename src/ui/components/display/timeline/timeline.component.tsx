@@ -1,9 +1,11 @@
 import cls from 'classnames';
 
 import type { TimelineType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const DefaultCheckIcon = () => (
   <svg
+    aria-hidden='true'
     xmlns='http://www.w3.org/2000/svg'
     viewBox='0 0 20 20'
     fill='currentColor'
@@ -18,14 +20,18 @@ const DefaultCheckIcon = () => (
 );
 
 const Timeline = ({
+  ref,
   items = [],
   vertical = true,
   compact = false,
   snapIcon = false,
-  className
+  className,
+  ...restProps
 }: TimelineType) => {
   return (
     <ul
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls(
         'timeline',
         {

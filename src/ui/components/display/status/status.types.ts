@@ -1,8 +1,8 @@
-import type { ColorType, SizeType } from '@/types';
+import type { ColorType, SafeHtmlProps, SizeType } from '@/types';
 
 export type StatusAnimationType = 'none' | 'ping' | 'bounce';
 
-export interface StatusType {
+export interface StatusType extends SafeHtmlProps<HTMLElement, 'color'> {
   /** Color variant of the status indicator */
   color?: ColorType | 'neutral';
   /** Size variant of the status indicator */

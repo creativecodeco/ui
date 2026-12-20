@@ -43,5 +43,36 @@ describe('<Rating />', () => {
     const inputs = container.querySelectorAll('input[type="radio"]');
     fireEvent.click(inputs[1]);
     expect(handleChange).not.toHaveBeenCalled();
+    expect(inputs[1]).toHaveAttribute('aria-readonly', 'true');
+    expect(inputs[1]).not.toBeDisabled();
+  });
+
+  it('supports uncontrolled defaultValue and normalizes fractional values', () => {
+    const handleChange = jest.fn();
+    const { container, rerender } = render(
+      <Rating
+        defaultValue={2}
+        onChange={handleChange}
+        ariaLabel='Product rating'
+        name='uncontrolled-rating'
+      />
+    );
+    const inputs = container.querySelectorAll('input[type="radio"]');
+    expect(inputs[2]).toBeChecked();
+
+    fireEvent.click(inputs[5]);
+    expect(handleChange).toHaveBeenCalledWith(5);
+    expect(inputs[5]).toBeChecked();
+
+    rerender(
+      <Rating
+        value={3.7}
+        max={5}
+        name='rounded-rating'
+        ariaLabel='Product rating'
+      />
+    );
+    const roundedInputs = container.querySelectorAll('input[type="radio"]');
+    expect(roundedInputs[4]).toBeChecked();
   });
 });

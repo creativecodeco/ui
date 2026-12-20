@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
 import type { IndicatorType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const positionClasses: Record<string, string> = {
   'top-start': 'indicator-top indicator-start',
@@ -15,14 +16,20 @@ const positionClasses: Record<string, string> = {
 };
 
 const Indicator = ({
+  ref,
   children,
   content,
   color = 'primary',
   position = 'top-end',
-  className
+  className,
+  ...restProps
 }: IndicatorType) => {
   return (
-    <div className={cls('indicator', className)}>
+    <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      className={cls('indicator', className)}
+    >
       <span
         className={cls(
           'indicator-item badge',

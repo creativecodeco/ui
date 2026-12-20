@@ -24,6 +24,8 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
   ) => {
     const inputId =
       id ?? (value !== undefined ? `${name}-${String(value)}` : name);
+    const errorId = `${inputId}-error`;
+    const hasError = Boolean(isError || error);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (disabled) return;
@@ -43,6 +45,8 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
         ref={ref}
         type='checkbox'
         value={value}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError && error ? errorId : undefined}
         className={cls('checkbox', className, {
           [`checkbox-color-${color}`]: color,
           [`checkbox-size-${size}`]: size
@@ -65,11 +69,17 @@ const Checkbox = forwardRef<CheckboxRef, CheckboxType>(
           {position === 'left' && checkbox()}
           {label && <span className='label-text'>{label}</span>}
           {position === 'right' && checkbox()}
-          {isError && <p className='text-error'>{error}</p>}
         </label>
+        {hasError && error && (
+          <p id={errorId} role='alert' className='text-xs text-error mt-1'>
+            {error}
+          </p>
+        )}
       </div>
     );
   }
 );
+
+Checkbox.displayName = 'Checkbox';
 
 export default Checkbox;

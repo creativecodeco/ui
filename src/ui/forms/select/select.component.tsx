@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import cls from 'classnames';
 
 import type { SelectType } from '@/types';
@@ -24,27 +24,37 @@ const Select = forwardRef<HTMLSelectElement, SelectType>(
     },
     ref
   ) => {
+    const generatedId = useId();
+    const selectId = id ?? generatedId;
+    const errorId = `${selectId}-error`;
+    const hasError = Boolean(isError || error);
+    const resolvedDefaultValue =
+      value === undefined && defaultValue === undefined && placeholder
+        ? ''
+        : defaultValue;
+
     return (
       <div className={cls('form-control w-full', className)}>
         {label && (
-          <label className='label' htmlFor={id}>
+          <label className='label' htmlFor={selectId}>
             <span className='label-text'>{label}</span>
           </label>
         )}
         <select
           ref={ref}
-          id={id}
+          id={selectId}
           name={name}
           value={value}
-          defaultValue={defaultValue}
+          defaultValue={resolvedDefaultValue}
           onChange={onChange}
           disabled={disabled}
-          aria-invalid={Boolean(isError || error) || undefined}
+          aria-invalid={hasError || undefined}
+          aria-describedby={error ? errorId : undefined}
           className={cls('select w-full', {
             [`select-${color}`]: Boolean(color),
             [`select-${size}`]: Boolean(size),
             'select-ghost': ghost,
-            'select-error': Boolean(isError || error)
+            'select-error': hasError
           })}
         >
           {placeholder && (
@@ -59,7 +69,7 @@ const Select = forwardRef<HTMLSelectElement, SelectType>(
           ))}
         </select>
         {error && (
-          <span role='alert' className='text-xs text-error mt-1'>
+          <span id={errorId} role='alert' className='text-xs text-error mt-1'>
             {error}
           </span>
         )}

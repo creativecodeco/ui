@@ -107,13 +107,15 @@ describe('<Button />', () => {
   });
 
   it('Loading', () => {
-    const { getByRole } = render(<Button loading>Button</Button>);
+    const { getByRole, getByText } = render(<Button loading>Button</Button>);
 
     const button = getByRole('button');
 
     expect((button.firstChild as HTMLSpanElement).className).toBe(
       'span-loading'
     );
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(getByText('Button')).toHaveClass('sr-only');
   });
 
   it('Loading with label', () => {

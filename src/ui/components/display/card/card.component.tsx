@@ -1,11 +1,13 @@
 import cls from 'classnames';
 
 import type { CardType } from '@/types';
-import { sanitizeMediaUrl } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const Card = ({
+  ref,
   children,
   title,
+  titleAs: TitleTag = 'h2',
   subtitle,
   image,
   imageAlt = 'Card image',
@@ -17,12 +19,15 @@ const Card = ({
   side = false,
   imageFull = false,
   glass,
-  className
+  className,
+  ...restProps
 }: CardType) => {
   const safeImage = image ? sanitizeMediaUrl(image, '') : '';
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('card bg-base-100 shadow-xl', className, {
         [`card-${size}`]: Boolean(size),
         'card-sm': compact && !size,
@@ -39,7 +44,7 @@ const Card = ({
         </figure>
       )}
       <div className='card-body'>
-        {title && <h2 className='card-title'>{title}</h2>}
+        {title && <TitleTag className='card-title'>{title}</TitleTag>}
         {subtitle && <p className='text-sm opacity-70'>{subtitle}</p>}
         {children}
         {actions && (

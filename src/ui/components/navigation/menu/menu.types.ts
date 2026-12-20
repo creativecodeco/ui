@@ -1,4 +1,4 @@
-import type { SizeType } from '@/types';
+import type { SafeHtmlProps, SizeType } from '@/types';
 
 export interface MenuItemType {
   id?: string | number;
@@ -9,12 +9,14 @@ export interface MenuItemType {
   focus?: boolean;
   disabled?: boolean;
   href?: string;
+  target?: string;
+  rel?: string;
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   children?: MenuItemType[];
   isTitle?: boolean;
 }
 
-export interface MenuType {
+export interface MenuType extends SafeHtmlProps<HTMLUListElement> {
   /** Menu items hierarchy */
   items: MenuItemType[];
   /** Horizontal layout orientation */

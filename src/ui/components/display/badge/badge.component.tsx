@@ -2,8 +2,10 @@ import { useMemo } from 'react';
 import cls from 'classnames';
 
 import type { BadgeType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Badge = ({
+  ref,
   children,
   color,
   variant,
@@ -11,20 +13,23 @@ const Badge = ({
   iconPosition = 'left',
   outline,
   size = 'md',
-  className
+  className,
+  ...restProps
 }: BadgeType) => {
   const newIcon = useMemo(() => {
     if (!Icon) {
       return;
     }
 
-    return <Icon />;
+    return <Icon aria-hidden='true' />;
   }, [Icon]);
 
   const isStyledVariant = Boolean(outline || variant);
 
   return (
-    <div
+    <span
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('badge', className, {
         [`badge-color-${color}`]: !isStyledVariant && color,
         [`badge-${color}`]: isStyledVariant && color,
@@ -39,7 +44,7 @@ const Badge = ({
       {iconPosition === 'left' && newIcon}
       {children}
       {iconPosition === 'right' && newIcon}
-    </div>
+    </span>
   );
 };
 

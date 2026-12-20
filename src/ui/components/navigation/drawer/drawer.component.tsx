@@ -1,20 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import cls from 'classnames';
 
 import type { DrawerType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const Drawer = ({
+  ref,
   isOpen,
   onClose,
   title,
   children,
   side = 'left',
-  className
+  className,
+  ...restProps
 }: DrawerType) => {
+  const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,14 +29,16 @@ const Drawer = ({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     panelRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (onClose && !event.defaultPrevented) {
+        if (onCloseRef.current && !event.defaultPrevented) {
           event.preventDefault();
-          onClose();
+          onCloseRef.current();
         }
         return;
       }
@@ -67,14 +75,16 @@ const Drawer = ({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       previousFocused?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('drawer', className, {
-        'drawer-open': isOpen,
         'drawer-end': side === 'right'
       })}
     >
@@ -95,7 +105,7 @@ const Drawer = ({
         <button
           type='button'
           tabIndex={-1}
-          className='drawer-overlay'
+          className='drawer-overlay cursor-pointer'
           onClick={onClose}
           data-testid='drawer-overlay'
           aria-label='Close drawer overlay'
@@ -105,21 +115,26 @@ const Drawer = ({
           tabIndex={-1}
           role='dialog'
           aria-modal={isOpen ? 'true' : undefined}
-          aria-label={typeof title === 'string' ? title : 'Drawer'}
-          className='menu p-4 w-80 max-w-[85vw] min-h-full bg-base-200 text-base-content outline-none'
+          aria-labelledby={title ? titleId : undefined}
+          aria-label={!title ? 'Drawer' : undefined}
+          className='flex flex-col p-4 w-80 max-w-[85vw] min-h-full bg-base-200 text-base-content outline-none'
         >
           <div className='flex justify-between items-center mb-4'>
-            {title && <h3 className='font-bold text-lg'>{title}</h3>}
+            {title && (
+              <h3 id={titleId} className='font-bold text-lg'>
+                {title}
+              </h3>
+            )}
             <button
               type='button'
-              className='btn btn-sm btn-circle btn-ghost'
+              className='btn btn-sm btn-circle btn-ghost ml-auto'
               onClick={onClose}
               aria-label='Close drawer'
             >
               ✕
             </button>
           </div>
-          <div>{children}</div>
+          <div className='flex-1'>{children}</div>
         </div>
       </div>
     </div>

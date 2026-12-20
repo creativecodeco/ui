@@ -1,4 +1,4 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
 export interface TimelineItemType {
   id?: string | number;
@@ -11,7 +11,7 @@ export interface TimelineItemType {
   color?: ColorType;
 }
 
-export interface TimelineType {
+export interface TimelineType extends SafeHtmlProps<HTMLUListElement> {
   /** Array of timeline item entries */
   items: TimelineItemType[];
   /** Layout direction (vertical or horizontal) */

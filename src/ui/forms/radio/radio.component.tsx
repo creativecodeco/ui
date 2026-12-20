@@ -24,6 +24,8 @@ const Radio = forwardRef<RadioRef, RadioType>(
   ) => {
     const inputId =
       id ?? (value !== undefined ? `${name}-${String(value)}` : name);
+    const errorId = `${inputId}-error`;
+    const hasError = Boolean(isError || error);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (disabled) return;
@@ -43,6 +45,8 @@ const Radio = forwardRef<RadioRef, RadioType>(
         data-testid={name}
         type='radio'
         value={value}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError && error ? errorId : undefined}
         className={cls('radio', className, {
           [`radio-color-${color}`]: color,
           [`radio-size-${size}`]: size
@@ -65,11 +69,17 @@ const Radio = forwardRef<RadioRef, RadioType>(
           {position === 'left' && radio()}
           {label && <span className='label-text'>{label}</span>}
           {position === 'right' && radio()}
-          {isError && <p className='text-error'>{error}</p>}
         </label>
+        {hasError && error && (
+          <p id={errorId} role='alert' className='text-xs text-error mt-1'>
+            {error}
+          </p>
+        )}
       </div>
     );
   }
 );
+
+Radio.displayName = 'Radio';
 
 export default Radio;

@@ -17,12 +17,14 @@ describe('<Swap />', () => {
     expect(handleChange).toHaveBeenCalledTimes(1);
   });
 
-  it('renders indeterminate content when provided', () => {
+  it('renders indeterminate content and sets DOM indeterminate property when indeterminate is true', () => {
     const { container } = render(
       <Swap
         onContent='ON'
         offContent='OFF'
         indeterminateContent='AUTO'
+        indeterminate
+        ariaLabel='Theme mode'
         effect='flip'
       />
     );
@@ -30,5 +32,7 @@ describe('<Swap />', () => {
       'AUTO'
     );
     expect(container.querySelector('.swap')).toHaveClass('swap-flip');
+    const checkbox = screen.getByLabelText('Theme mode') as HTMLInputElement;
+    expect(checkbox.indeterminate).toBe(true);
   });
 });

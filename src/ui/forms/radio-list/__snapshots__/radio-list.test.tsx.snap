@@ -5,7 +5,9 @@ exports[`<RadioList /> not options 1`] = `<div />`;
 exports[`<RadioList /> snapshot 1`] = `
 <div>
   <div
+    aria-label="test"
     class="form-control"
+    role="radiogroup"
   >
     <div
       class="form-control"

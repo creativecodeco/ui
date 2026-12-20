@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import cls from 'classnames';
 
 import type { RangeType } from '@/types';
@@ -24,6 +24,10 @@ const Range = forwardRef<HTMLInputElement, RangeType>(
     },
     ref
   ) => {
+    const generatedId = useId();
+    const rangeId = id ?? generatedId;
+    const errorId = `${rangeId}-error`;
+    const hasError = Boolean(isError || error);
     const safeMin = Number.isFinite(min) ? min : 0;
     const safeMax =
       Number.isFinite(max) && max >= safeMin ? max : safeMin + 100;
@@ -37,14 +41,14 @@ const Range = forwardRef<HTMLInputElement, RangeType>(
     return (
       <div className={cls('form-control w-full', className)}>
         {label && (
-          <label className='label' htmlFor={id}>
+          <label className='label' htmlFor={rangeId}>
             <span className='label-text'>{label}</span>
           </label>
         )}
         <input
           ref={ref}
           type='range'
-          id={id}
+          id={rangeId}
           name={name}
           min={safeMin}
           max={safeMax}
@@ -57,16 +61,18 @@ const Range = forwardRef<HTMLInputElement, RangeType>(
           }}
           aria-readonly={isReadOnly || undefined}
           disabled={Boolean(disabled || isReadOnly)}
-          aria-invalid={Boolean(isError || error) || undefined}
+          aria-invalid={hasError || undefined}
+          aria-describedby={error ? errorId : undefined}
           className={cls('range', {
+            'w-full': !vertical,
             [`range-${color}`]: Boolean(color),
             [`range-${size}`]: Boolean(size),
             'range-vertical': vertical,
-            'range-error': Boolean(isError || error)
+            'range-error': hasError
           })}
         />
         {error && (
-          <span role='alert' className='text-xs text-error mt-1'>
+          <span id={errorId} role='alert' className='text-xs text-error mt-1'>
             {error}
           </span>
         )}

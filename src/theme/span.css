@@ -1,3 +1,5 @@
-.span-loading {
-  @apply loading loading-spinner;
+@layer components {
+  .span-loading {
+    @apply loading loading-spinner;
+  }
 }

@@ -28,4 +28,16 @@ describe('<Otp />', () => {
     render(<Otp error='Invalid code' />);
     expect(screen.getByText('Invalid code')).toBeInTheDocument();
   });
+
+  it('places visual spans before input with required exact-length pattern for DaisyUI v5', () => {
+    const { container } = render(<Otp length={6} label='OTP' />);
+    const otpContainer = container.querySelector('.otp');
+    const children = Array.from(otpContainer?.children ?? []);
+    expect(children).toHaveLength(7);
+    expect(children[0].tagName).toBe('SPAN');
+    expect(children[5].tagName).toBe('SPAN');
+    expect(children[6].tagName).toBe('INPUT');
+    expect(children[6]).toHaveAttribute('required');
+    expect(children[6]).toHaveAttribute('pattern', '[0-9]{6}');
+  });
 });

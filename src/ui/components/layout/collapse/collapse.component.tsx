@@ -1,20 +1,25 @@
 import cls from 'classnames';
 
 import type { CollapseType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Collapse = ({
+  ref,
   title,
   children,
   open,
   close,
   onChange,
   icon = 'arrow',
-  className
+  className,
+  ...restProps
 }: CollapseType) => {
   const isDisabled = Boolean(close) || (open !== undefined && !onChange);
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls(
         'collapse border border-base-300 rounded-box',
         {

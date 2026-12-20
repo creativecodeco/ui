@@ -20,6 +20,7 @@ exports[`<Button /> snapshot all props 1`] = `
   >
     Button
     <svg
+      aria-hidden="true"
       fill="currentColor"
       height="1em"
       stroke="currentColor"

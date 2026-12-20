@@ -1,7 +1,10 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 import type { IconType } from 'react-icons';
 
-export interface StatType {
+export interface StatType extends SafeHtmlProps<
+  HTMLDivElement,
+  'title' | 'color'
+> {
   title?: React.ReactNode;
   value: React.ReactNode;
   description?: React.ReactNode;

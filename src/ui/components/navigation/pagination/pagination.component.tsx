@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
 import type { PaginationType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const MAX_VISIBLE_PAGES = 9;
 
@@ -39,11 +40,13 @@ const buildPageTokens = (
 };
 
 const Pagination = ({
+  ref,
   currentPage,
   totalPages,
   onPageChange,
   size = 'md',
-  className
+  className,
+  ...restProps
 }: PaginationType) => {
   const safeTotalPages =
     Number.isFinite(totalPages) && totalPages > 0 ? Math.floor(totalPages) : 0;
@@ -61,7 +64,12 @@ const Pagination = ({
     safeTotalPages <= 0 || !isCurrentValid || safeCurrentPage >= safeTotalPages;
 
   return (
-    <nav aria-label='Pagination' className={cls('join flex-wrap', className)}>
+    <nav
+      aria-label='Pagination'
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      className={cls('join', className)}
+    >
       <button
         type='button'
         className={cls('join-item btn', {

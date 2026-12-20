@@ -56,4 +56,27 @@ describe('<Drawer />', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
+
+  it('uses drawer-toggle without static drawer-open class and preserves focus on re-render', () => {
+    const { container, rerender } = render(
+      <Drawer isOpen={true} onClose={() => {}} title='Settings'>
+        <input aria-label='Drawer input' />
+      </Drawer>
+    );
+    expect(container.querySelector('.drawer')).not.toHaveClass('drawer-open');
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-labelledby');
+    expect(dialog).not.toHaveClass('menu');
+
+    const input = screen.getByLabelText('Drawer input');
+    input.focus();
+    expect(input).toHaveFocus();
+
+    rerender(
+      <Drawer isOpen={true} onClose={() => {}} title='Settings'>
+        <input aria-label='Drawer input' />
+      </Drawer>
+    );
+    expect(input).toHaveFocus();
+  });
 });

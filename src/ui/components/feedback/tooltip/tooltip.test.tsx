@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import Tooltip from './tooltip.component';
@@ -48,5 +48,21 @@ describe('<Tooltip />', () => {
     expect(container.querySelector('.tooltip-content')).toHaveTextContent(
       'Rich Content'
     );
+  });
+
+  it('dismisses tooltip on Escape and exposes role="tooltip" via aria-describedby', () => {
+    const { container } = render(
+      <Tooltip content='Helpful hint' position='top' align='end' open>
+        <button type='button'>Info</button>
+      </Tooltip>
+    );
+    const wrapper = container.querySelector('.tooltip') as HTMLElement;
+    const tooltipRole = screen.getByRole('tooltip');
+    expect(wrapper).toHaveAttribute('aria-describedby', tooltipRole.id);
+    expect(wrapper).toHaveClass('tooltip-end', 'tooltip-open');
+
+    fireEvent.keyDown(wrapper, { key: 'Escape' });
+    expect(wrapper).not.toHaveClass('tooltip-open');
+    expect(wrapper).not.toHaveAttribute('data-tip');
   });
 });

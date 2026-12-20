@@ -1,31 +1,37 @@
 import cls from 'classnames';
 
 import type { HeroType } from '@/types';
-import { sanitizeMediaUrl } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const UNSAFE_CSS_URL_CHARS_REGEX = /["'()\\\p{Cc}\p{Cf}]/u;
 
 const Hero = ({
+  ref,
   title,
+  titleAs: TitleTag = 'h1',
   description,
   actions,
   image,
   overlay = false,
   children,
-  className
+  className,
+  style,
+  ...restProps
 }: HeroType) => {
   const safeImage =
     typeof image === 'string' && !UNSAFE_CSS_URL_CHARS_REGEX.test(image)
       ? sanitizeMediaUrl(image, '')
       : '';
-  const bgStyle = safeImage
-    ? { backgroundImage: `url("${safeImage}")` }
-    : undefined;
+  const mergedStyle = safeImage
+    ? { ...style, backgroundImage: `url("${safeImage}")` }
+    : style;
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('hero min-h-64 rounded-xl overflow-hidden', className)}
-      style={bgStyle}
+      style={mergedStyle}
     >
       {overlay && <div className='hero-overlay bg-neutral/60' />}
       <div
@@ -36,7 +42,9 @@ const Hero = ({
         {children ?? (
           <div className='max-w-md'>
             {typeof image !== 'string' && image}
-            {title && <h1 className='text-4xl font-bold'>{title}</h1>}
+            {title && (
+              <TitleTag className='text-4xl font-bold'>{title}</TitleTag>
+            )}
             {description && (
               <p className='py-4 text-sm opacity-90'>{description}</p>
             )}

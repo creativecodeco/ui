@@ -7,11 +7,31 @@ import React, {
   useState
 } from 'react';
 import cls from 'classnames';
-import { FaSortDown } from 'react-icons/fa';
 import { useOnClickOutside } from 'usehooks-ts';
 
 import { TextBox } from '../textbox';
 import type { DropdownOption, DropdownType, TextBoxRef } from '@/types';
+
+const DropdownChevronIcon = ({
+  className,
+  ...props
+}: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    aria-hidden='true'
+    viewBox='0 0 20 20'
+    fill='currentColor'
+    width='1em'
+    height='1em'
+    className={className}
+    {...props}
+  >
+    <path
+      fillRule='evenodd'
+      d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z'
+      clipRule='evenodd'
+    />
+  </svg>
+);
 
 const Dropdown = forwardRef<TextBoxRef, DropdownType>(
   (
@@ -24,6 +44,7 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
       onTextChange,
       onFocus,
       value,
+      rightIcon = DropdownChevronIcon,
       className,
       ...otherProps
     },
@@ -32,9 +53,17 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
     const [label, setLabel] = useState('');
     const [open, setOpen] = useState(false);
     const [valueFilter, setValueFilter] = useState<string | undefined>();
+    const [isFiltering, setIsFiltering] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(-1);
 
     const isLocked = Boolean(disabled || readOnly);
     const refOutside = useRef<HTMLDivElement>(null!);
+    const listboxId = `options-${name}`;
+
+    const selectedOption = useMemo(
+      () => options.find((option) => String(option.value) === String(value)),
+      [options, value]
+    );
 
     const handleClickOutside = () => {
       if (!open) {
@@ -43,15 +72,19 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
 
       if (!isLocked) {
         const hasOption = options.some(
-          ({ label }) => String(label) === String(valueFilter)
+          ({ label: optLabel }) =>
+            String(optLabel).toLowerCase() ===
+            String(valueFilter ?? '').toLowerCase()
         );
 
         if (!hasOption) {
-          setLabel('');
+          setLabel(selectedOption?.label ?? '');
           onTextChange?.();
         }
       }
 
+      setIsFiltering(false);
+      setActiveIndex(-1);
       setOpen(false);
     };
 
@@ -60,22 +93,33 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
     useEffect(() => {
       if (isLocked) {
         setOpen(false);
+        setIsFiltering(false);
+        setActiveIndex(-1);
       }
     }, [isLocked]);
 
     useEffect(() => {
-      const option = options.find(
-        (option) => String(option.value) === String(value)
-      );
-      if (!option) {
+      if (!selectedOption) {
         setLabel('');
         setValueFilter(undefined);
+        setIsFiltering(false);
         return;
       }
 
-      setLabel(option.label);
-      setValueFilter(option.label);
-    }, [value, options]);
+      setLabel(selectedOption.label);
+      setValueFilter(selectedOption.label);
+      setIsFiltering(false);
+    }, [selectedOption]);
+
+    const filterOptions = useMemo(() => {
+      if (!isFiltering || !valueFilter) {
+        return options;
+      }
+      const query = valueFilter.toLowerCase();
+      return options.filter(({ label: optLabel }) =>
+        optLabel.toLowerCase().includes(query)
+      );
+    }, [isFiltering, valueFilter, options]);
 
     const handleFocus = useCallback(
       (event: React.FocusEvent<HTMLInputElement>) => {
@@ -83,6 +127,7 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
           return;
         }
         setOpen(true);
+        setIsFiltering(false);
         onFocus?.(event);
       },
       [isLocked, onFocus]
@@ -97,64 +142,142 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
           target: { value: String(option.value) }
         } as React.ChangeEvent<HTMLInputElement>);
         setLabel(option.label);
+        setValueFilter(option.label);
+        setIsFiltering(false);
+        setActiveIndex(-1);
         setOpen(false);
       },
       [isLocked, onChange]
     );
 
     const handleChange = useCallback(
-      ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => {
+      ({
+        target: { value: nextValue }
+      }: React.ChangeEvent<HTMLInputElement>) => {
         if (isLocked) {
           return;
         }
-        onTextChange?.(value);
-        setValueFilter(value);
-        setLabel(value);
+        onTextChange?.(nextValue);
+        setValueFilter(nextValue);
+        setLabel(nextValue);
+        setIsFiltering(true);
+        setOpen(true);
+        setActiveIndex(0);
       },
       [isLocked, onTextChange]
     );
 
-    const filterOptions = useMemo(
-      () =>
-        !valueFilter
-          ? options
-          : options.filter(({ label }) =>
-              label.includes(valueFilter as string)
-            ),
-      [valueFilter, options]
+    const handleKeyDown = useCallback(
+      (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isLocked) {
+          return;
+        }
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (!open) {
+            setOpen(true);
+            setActiveIndex(filterOptions.length > 0 ? 0 : -1);
+          } else if (filterOptions.length > 0) {
+            setActiveIndex((prev) => (prev + 1) % filterOptions.length);
+          }
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (!open) {
+            setOpen(true);
+            setActiveIndex(
+              filterOptions.length > 0 ? filterOptions.length - 1 : -1
+            );
+          } else if (filterOptions.length > 0) {
+            setActiveIndex(
+              (prev) => (prev - 1 + filterOptions.length) % filterOptions.length
+            );
+          }
+        } else if (event.key === 'Home' && open && filterOptions.length > 0) {
+          event.preventDefault();
+          setActiveIndex(0);
+        } else if (event.key === 'End' && open && filterOptions.length > 0) {
+          event.preventDefault();
+          setActiveIndex(filterOptions.length - 1);
+        } else if (
+          event.key === 'Enter' &&
+          open &&
+          activeIndex >= 0 &&
+          activeIndex < filterOptions.length
+        ) {
+          event.preventDefault();
+          handleSelect(filterOptions[activeIndex]);
+        } else if (event.key === 'Escape' && open) {
+          event.preventDefault();
+          setOpen(false);
+          setIsFiltering(false);
+          setActiveIndex(-1);
+          setLabel(selectedOption?.label ?? '');
+        }
+      },
+      [isLocked, open, filterOptions, activeIndex, handleSelect, selectedOption]
     );
 
+    const activeOptionId =
+      open &&
+      !isLocked &&
+      activeIndex >= 0 &&
+      activeIndex < filterOptions.length
+        ? `option-${name}-${filterOptions[activeIndex].value}`
+        : undefined;
+
     return (
-      <div ref={refOutside} className={cls('block dropdown', className)}>
+      <div
+        ref={refOutside}
+        className={cls(
+          'block dropdown',
+          { 'dropdown-open': open && !isLocked },
+          className
+        )}
+      >
         <TextBox
           {...otherProps}
           name={name}
-          tabIndex={0}
+          role='combobox'
+          aria-expanded={open && !isLocked}
+          aria-controls={listboxId}
+          aria-autocomplete='list'
+          aria-activedescendant={activeOptionId}
           ref={ref}
           disabled={disabled}
           readOnly={readOnly}
           rightButton
-          rightIcon={FaSortDown}
+          rightIcon={rightIcon}
+          rightButtonLabel={open ? 'Close options' : 'Open options'}
+          onRightButtonClick={() => {
+            if (!isLocked) {
+              setOpen((prev) => !prev);
+            }
+          }}
           onFocus={handleFocus}
           onChange={handleChange}
+          onKeyDown={handleKeyDown}
           value={label}
         />
         {open && !isLocked && (
           <ul
-            className='z-1 bg-base-100 shadow rounded-box w-full dropdown-content menu'
-            id={`options-${name}`}
+            className='z-50 bg-base-100 shadow rounded-box w-full max-h-60 overflow-y-auto dropdown-content menu'
+            id={listboxId}
             role='listbox'
-            data-testid={`options-${name}`}
+            data-testid={listboxId}
           >
-            {filterOptions.map((option) => (
+            {filterOptions.map((option, index) => (
               <li key={option.value}>
                 <button
+                  id={`option-${name}-${option.value}`}
                   type='button'
                   role='option'
                   disabled={isLocked}
                   aria-selected={String(option.value) === String(value)}
                   onClick={() => handleSelect(option)}
-                  className='w-full text-left'
+                  className={cls('w-full text-left', {
+                    'menu-active': index === activeIndex
+                  })}
                 >
                   {option.label}
                 </button>

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import Avatar from './avatar.component';
 
@@ -77,5 +77,25 @@ describe('<Avatar />', () => {
     const avatar = getByTestId('avatar-content');
 
     expect(avatar.className.includes('avatar-ring')).toEqual(true);
+  });
+
+  it('supports relative image paths, custom alt, onError initials fallback, and sr-only status', () => {
+    render(
+      <Avatar
+        src='/images/profile.png'
+        alt='Jane Doe'
+        fallback='Jane Doe'
+        withStatus
+        isOnline
+      />
+    );
+
+    const img = screen.getByAltText('Jane Doe');
+    expect(img).toHaveAttribute('src', '/images/profile.png');
+    expect(screen.getByText('Online')).toHaveClass('sr-only');
+
+    fireEvent.error(img);
+    expect(screen.queryByAltText('Jane Doe')).not.toBeInTheDocument();
+    expect(screen.getByText('JD')).toBeInTheDocument();
   });
 });

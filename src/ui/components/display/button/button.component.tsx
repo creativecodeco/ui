@@ -39,15 +39,16 @@ const Button = forwardRef<ButtonRef, ButtonType>(
         return;
       }
 
-      return <Icon />;
+      return <Icon aria-hidden='true' />;
     }, [Icon]);
 
     const content = useMemo(() => {
       if (loading) {
         return (
           <>
-            <span className='span-loading'></span>
-            {loadingLabel}
+            <span className='span-loading' aria-hidden='true'></span>
+            {loadingLabel ??
+              (children ? <span className='sr-only'>{children}</span> : null)}
           </>
         );
       }
@@ -82,6 +83,7 @@ const Button = forwardRef<ButtonRef, ButtonType>(
       <button
         ref={ref}
         type={type}
+        aria-busy={loading || undefined}
         className={cls('btn', className, {
           'button-link': isLink || variant === 'link',
           'btn-outline': !isLink && (outline || variant === 'outline'),
@@ -105,5 +107,7 @@ const Button = forwardRef<ButtonRef, ButtonType>(
     );
   }
 );
+
+Button.displayName = 'Button';
 
 export default Button;

@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import cls from 'classnames';
 
 import type { ModalType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const Modal = ({
+  ref,
   isOpen,
   onClose,
   title,
@@ -16,9 +18,13 @@ const Modal = ({
   position,
   closeOnBackdropClick = true,
   closeOnEscape = true,
-  className
+  className,
+  ...restProps
 }: ModalType) => {
+  const titleId = useId();
   const modalBoxRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -27,14 +33,16 @@ const Modal = ({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     modalBoxRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (closeOnEscape && onClose && !event.defaultPrevented) {
+        if (closeOnEscape && onCloseRef.current && !event.defaultPrevented) {
           event.preventDefault();
-          onClose();
+          onCloseRef.current();
         }
         return;
       }
@@ -71,20 +79,24 @@ const Modal = ({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       previousFocused?.focus();
     };
-  }, [isOpen, onClose, closeOnEscape]);
+  }, [isOpen, closeOnEscape]);
 
   if (!isOpen) return null;
 
   return (
     <dialog
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('modal modal-open', {
         [`modal-${position}`]: Boolean(position)
       })}
       open
       aria-modal='true'
-      aria-label={typeof title === 'string' ? title : 'Modal dialog'}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={!title ? 'Modal dialog' : undefined}
     >
       <div
         ref={modalBoxRef}
@@ -107,7 +119,11 @@ const Modal = ({
             ✕
           </button>
         )}
-        {title && <h3 className='font-bold text-lg mb-4'>{title}</h3>}
+        {title && (
+          <h3 id={titleId} className='font-bold text-lg mb-4 pr-8'>
+            {title}
+          </h3>
+        )}
         <div className='py-2'>{children}</div>
         {actions && <div className='modal-action'>{actions}</div>}
       </div>
@@ -115,7 +131,8 @@ const Modal = ({
         <button
           type='button'
           tabIndex={-1}
-          className='modal-backdrop'
+          aria-label='Close modal'
+          className='modal-backdrop cursor-pointer'
           onClick={onClose}
           data-testid='modal-backdrop'
         >

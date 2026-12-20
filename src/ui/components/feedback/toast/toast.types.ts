@@ -1,4 +1,4 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
 export type ToastPositionType =
   | 'top-start'
@@ -11,9 +11,18 @@ export type ToastPositionType =
   | 'bottom-center'
   | 'bottom-end';
 
-export interface ToastType {
+export interface ToastType extends SafeHtmlProps<
+  HTMLDivElement,
+  'children' | 'color'
+> {
   children: React.ReactNode;
   position?: ToastPositionType;
   color?: ColorType;
   className?: string;
+  /** Callback fired when the toast is dismissed manually or after duration */
+  onClose?: () => void;
+  /** Auto-dismiss timeout in milliseconds (requires onClose) */
+  duration?: number;
+  /** Accessible label for the dismiss button */
+  closeLabel?: string;
 }

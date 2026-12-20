@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export interface ListItemType {
   /** Unique identifier for the list row */
   id?: React.Key;
@@ -13,7 +15,7 @@ export interface ListItemType {
   actions?: React.ReactNode;
 }
 
-export interface ListType {
+export interface ListType extends SafeHtmlProps<HTMLUListElement, 'children'> {
   /** Optional header text or node displayed at the top of the list */
   header?: React.ReactNode;
   /** Array of list row items */

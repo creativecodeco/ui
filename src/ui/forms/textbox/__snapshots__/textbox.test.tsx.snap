@@ -2,44 +2,44 @@
 
 exports[`<TextBox /> snapshot 1`] = `
 <div>
-  <label
-    class="form-control w-full flex flex-row gap-2"
-    for="test"
+  <div
+    class="form-control w-full"
   >
     <div
-      class="relative"
+      class="relative w-full"
     >
       <input
-        class="input input-bordered w-full textbox-size-md"
+        class="input w-full textbox-size-md"
         data-testid="test"
         id="test"
         name="test"
       />
     </div>
-  </label>
+  </div>
 </div>
 `;
 
 exports[`<TextBox /> snapshot full 1`] = `
 <div>
-  <label
-    class="form-control w-full flex flex-row gap-2"
-    for="test"
+  <div
+    class="form-control w-full"
   >
-    <div
+    <label
       class="label"
+      for="test"
     >
       <span
         class="label-text"
       >
         Label
       </span>
-    </div>
+    </label>
     <div
-      class="relative"
+      class="relative w-full"
     >
       <svg
-        class="textbox-left-icon textbox-left-icon-size-lg cursor-not-allowed"
+        aria-hidden="true"
+        class="textbox-left-icon pointer-events-none textbox-left-icon-size-lg cursor-not-allowed"
         fill="currentColor"
         height="1em"
         stroke="currentColor"
@@ -53,32 +53,43 @@ exports[`<TextBox /> snapshot full 1`] = `
         />
       </svg>
       <input
-        class="input input-bordered w-full textbox-size-lg input-error textbox-with-left-icon textbox-with-right-icon"
+        aria-describedby="test-error"
+        aria-invalid="true"
+        class="input w-full textbox-size-lg input-error textbox-with-left-icon textbox-with-right-icon"
         data-testid="test"
         disabled=""
         id="test"
         name="test"
       />
-      <svg
-        class="textbox-right-icon textbox-right-icon-size-lg cursor-not-allowed"
-        fill="currentColor"
-        height="1em"
-        stroke="currentColor"
-        stroke-width="0"
-        viewBox="0 0 496 512"
-        width="1em"
-        xmlns="http://www.w3.org/2000/svg"
+      <button
+        aria-label="Input action"
+        class="textbox-right-icon flex items-center justify-center bg-transparent border-0 p-0 textbox-right-icon-size-lg cursor-not-allowed opacity-50"
+        disabled=""
+        type="button"
       >
-        <path
-          d="M248 167.5l64.9 98.8H183.1l64.9-98.8zM496 256c0 136.9-111.1 248-248 248S0 392.9 0 256 111.1 8 248 8s248 111.1 248 248zm-99.8 82.7L248 115.5 99.8 338.7h30.4l33.6-51.7h168.6l33.6 51.7h30.2z"
-        />
-      </svg>
+        <svg
+          aria-hidden="true"
+          fill="currentColor"
+          height="1em"
+          stroke="currentColor"
+          stroke-width="0"
+          viewBox="0 0 496 512"
+          width="1em"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M248 167.5l64.9 98.8H183.1l64.9-98.8zM496 256c0 136.9-111.1 248-248 248S0 392.9 0 256 111.1 8 248 8s248 111.1 248 248zm-99.8 82.7L248 115.5 99.8 338.7h30.4l33.6-51.7h168.6l33.6 51.7h30.2z"
+          />
+        </svg>
+      </button>
     </div>
     <p
-      class="text-error flex items-center"
+      class="text-xs text-error mt-1"
+      id="test-error"
+      role="alert"
     >
       Error
     </p>
-  </label>
+  </div>
 </div>
 `;

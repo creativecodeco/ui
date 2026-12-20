@@ -1,6 +1,6 @@
-import type { SizeType } from '@/types';
+import type { SafeHtmlProps, SizeType } from '@/types';
 
-export interface KbdType {
+export interface KbdType extends SafeHtmlProps<HTMLElement, 'children'> {
   /** Keyboard key label or icon content */
   children?: React.ReactNode;
   /** Size variant */

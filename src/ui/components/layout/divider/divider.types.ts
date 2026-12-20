@@ -1,6 +1,9 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
-export interface DividerType {
+export interface DividerType extends SafeHtmlProps<
+  HTMLDivElement,
+  'color' | 'children'
+> {
   children?: React.ReactNode;
   vertical?: boolean;
   color?: ColorType;

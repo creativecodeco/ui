@@ -1,101 +1,91 @@
-.btn {
-  transition:
-    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease;
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer components {
   .btn {
     transition:
+      transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
       background-color 160ms ease,
       border-color 160ms ease,
-      color 160ms ease;
+      color 160ms ease,
+      box-shadow 160ms ease;
 
     &:active:not(:disabled) {
-      transform: none;
+      transform: scale(0.97);
     }
   }
-}
 
-.button {
-  &:focus,
-  &:hover,
-  &:active {
-    @apply btn-active;
+  @media (prefers-reduced-motion: reduce) {
+    .btn {
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+
+      &:active:not(:disabled) {
+        transform: none;
+      }
+    }
   }
-}
 
-.button-link {
-  @apply btn-link;
-}
+  .button-link {
+    @apply btn-link;
+  }
 
-.button-outline {
-  @apply btn-outline;
-}
+  .button-color-neutral {
+    @apply btn-neutral;
+  }
 
-.button-color-neutral {
-  @apply btn-neutral;
-}
+  .button-color-primary {
+    @apply btn-primary;
+  }
 
-.button-color-primary {
-  @apply btn-primary;
-}
+  .button-color-secondary {
+    @apply btn-secondary;
+  }
 
-.button-color-secondary {
-  @apply btn-secondary;
-}
+  .button-color-accent {
+    @apply btn-accent;
+  }
 
-.button-color-accent {
-  @apply btn-accent;
-}
+  .button-color-success {
+    @apply btn-success;
+  }
 
-.button-color-success {
-  @apply btn-success;
-}
+  .button-color-warning {
+    @apply btn-warning;
+  }
 
-.button-color-warning {
-  @apply btn-warning;
-}
+  .button-color-info {
+    @apply btn-info;
+  }
 
-.button-color-info {
-  @apply btn-info;
-}
+  .button-color-error {
+    @apply btn-error;
+  }
 
-.button-color-error {
-  @apply btn-error;
-}
+  .button-color-ghost {
+    @apply btn-ghost;
+  }
 
-.button-color-ghost {
-  @apply btn-ghost;
-}
+  .button-size-xl {
+    @apply btn-xl;
+  }
 
-.button-size-xl {
-  @apply btn-xl;
-}
+  .button-size-lg {
+    @apply btn-lg;
+  }
 
-.button-size-lg {
-  @apply btn-lg;
-}
+  .button-size-md {
+    @apply btn-md;
+  }
 
-.button-size-md {
-  @apply btn-md;
-}
+  .button-size-sm {
+    @apply btn-sm;
+  }
 
-.button-size-sm {
-  @apply btn-sm;
-}
+  .button-size-xs {
+    @apply btn-xs;
+  }
 
-.button-size-xs {
-  @apply btn-xs;
-}
-
-.button-loading {
-  @apply pointer-events-none cursor-default;
+  .button-loading {
+    @apply pointer-events-none cursor-default;
+  }
 }

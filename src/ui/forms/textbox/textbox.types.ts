@@ -21,6 +21,8 @@ export interface TextBoxType
   leftIcon?: IconType;
   rightIcon?: IconType;
   rightButton?: boolean;
+  rightButtonLabel?: string;
+  onRightButtonClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export type TextBoxRef = HTMLInputElement;

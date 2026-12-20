@@ -1,6 +1,6 @@
-import type { ColorType, SizeType } from '@/types';
+import type { ColorType, SafeHtmlProps, SizeType } from '@/types';
 
-export interface CountdownType {
+export interface CountdownType extends SafeHtmlProps<HTMLDivElement, 'color'> {
   /** Numeric value for countdown (0-99+) */
   value: number;
   /** Optional label below or beside the countdown number */

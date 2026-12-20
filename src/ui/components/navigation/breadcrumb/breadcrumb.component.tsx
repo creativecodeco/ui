@@ -1,36 +1,57 @@
 import cls from 'classnames';
 
 import type { BreadcrumbType } from '@/types';
-import { sanitizeUrl } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeUrl } from '@/utils';
 
-const Breadcrumb = ({ items = [], className }: BreadcrumbType) => {
+const Breadcrumb = ({
+  ref,
+  items = [],
+  className,
+  ...restProps
+}: BreadcrumbType) => {
   return (
     <nav
       aria-label='Breadcrumb'
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('text-sm breadcrumbs', className)}
     >
       <ul>
         {items.map((item, index) => {
           const Icon = item.icon;
+          const isCurrent = index === items.length - 1;
           return (
             <li
               key={
                 item.href ||
                 (typeof item.label === 'string' ? item.label : index)
               }
-              aria-current={index === items.length - 1 ? 'page' : undefined}
             >
               {item.href ? (
                 <a
                   href={sanitizeUrl(item.href)}
+                  aria-current={isCurrent ? 'page' : undefined}
                   className='inline-flex items-center gap-2'
                 >
-                  {Icon && <Icon className='stroke-current w-4 h-4' />}
+                  {Icon && (
+                    <Icon
+                      aria-hidden='true'
+                      className='stroke-current w-4 h-4'
+                    />
+                  )}
                   {item.label}
                 </a>
               ) : (
-                <span className='inline-flex items-center gap-2'>
-                  {Icon && <Icon className='stroke-current w-4 h-4' />}
+                <span
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className='inline-flex items-center gap-2'
+                >
+                  {Icon && (
+                    <Icon
+                      aria-hidden='true'
+                      className='stroke-current w-4 h-4'
+                    />
+                  )}
                   {item.label}
                 </span>
               )}

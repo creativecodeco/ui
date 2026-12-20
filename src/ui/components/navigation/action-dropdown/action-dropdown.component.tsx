@@ -1,8 +1,12 @@
+import { useId, useRef, useState } from 'react';
 import cls from 'classnames';
+import { useOnClickOutside } from 'usehooks-ts';
 
 import type { ActionDropdownType } from '@/types';
+import { mergeRefs, omitUnsafeHtmlProps } from '@/utils';
 
 const ActionDropdown = ({
+  ref,
   label,
   items = [],
   children,
@@ -12,19 +16,51 @@ const ActionDropdown = ({
   open = false,
   color,
   size = 'md',
-  className
+  className,
+  ...restProps
 }: ActionDropdownType) => {
+  const menuId = useId();
+  const [internalOpen, setInternalOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null!);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const isExpanded = Boolean(open || internalOpen);
+
+  useOnClickOutside(containerRef, () => {
+    if (internalOpen) {
+      setInternalOpen(false);
+    }
+  });
+
+  const focusItem = (startIndex: number, step: 1 | -1) => {
+    const enabledIndices = items
+      .map((item, idx) => (item.disabled ? -1 : idx))
+      .filter((idx) => idx !== -1);
+    if (enabledIndices.length === 0) return;
+
+    const currentPos = enabledIndices.indexOf(startIndex);
+    const nextPos =
+      currentPos === -1
+        ? step === 1
+          ? 0
+          : enabledIndices.length - 1
+        : (currentPos + step + enabledIndices.length) % enabledIndices.length;
+    itemRefs.current[enabledIndices[nextPos]]?.focus();
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
+      setInternalOpen(false);
+      triggerRef.current?.focus();
     }
   };
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={mergeRefs(containerRef, ref)}
       onKeyDown={handleKeyDown}
       className={cls(
         'dropdown',
@@ -32,34 +68,47 @@ const ActionDropdown = ({
           [`dropdown-${position}`]: Boolean(position),
           [`dropdown-${align}`]: Boolean(align),
           'dropdown-hover': hover,
-          'dropdown-open': open
+          'dropdown-open': isExpanded
         },
         className
       )}
     >
-      <div
-        tabIndex={0}
-        role='button'
+      <button
+        ref={triggerRef}
+        type='button'
         aria-haspopup='true'
-        aria-expanded={open}
+        aria-expanded={isExpanded}
+        aria-controls={menuId}
+        onClick={() => setInternalOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setInternalOpen(true);
+            focusItem(-1, 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setInternalOpen(true);
+            focusItem(-1, -1);
+          }
+        }}
         className={cls('btn', {
           [`btn-${color}`]: Boolean(color),
           [`btn-${size}`]: Boolean(size)
         })}
       >
         {label}
-      </div>
+      </button>
       {children ? (
         <div
-          tabIndex={0}
-          className='dropdown-content bg-base-100 rounded-box z-10 p-4 shadow-sm'
+          id={menuId}
+          className='dropdown-content bg-base-100 rounded-box z-50 p-4 shadow-sm'
         >
           {children}
         </div>
       ) : (
         <ul
-          tabIndex={0}
-          className='dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow-sm'
+          id={menuId}
+          className='dropdown-content menu bg-base-100 rounded-box z-50 w-52 p-2 shadow-sm'
         >
           {items.map((item, index) => (
             <li
@@ -67,11 +116,24 @@ const ActionDropdown = ({
               className={cls({ 'menu-disabled': item.disabled })}
             >
               <button
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 type='button'
                 disabled={item.disabled}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    focusItem(index, 1);
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    focusItem(index, -1);
+                  }
+                }}
                 onClick={(e) => {
                   if (item.disabled) return;
                   item.onClick?.();
+                  setInternalOpen(false);
                   e.currentTarget.blur();
                 }}
               >

@@ -1,9 +1,10 @@
 import cls from 'classnames';
 
 import type { ChatBubbleType } from '@/types';
-import { sanitizeMediaUrl } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const ChatBubble = ({
+  ref,
   message,
   position = 'start',
   color,
@@ -11,7 +12,8 @@ const ChatBubble = ({
   header,
   time,
   footer,
-  className
+  className,
+  ...restProps
 }: ChatBubbleType) => {
   const safeAvatarUrl =
     typeof avatar === 'string' ? sanitizeMediaUrl(avatar, '') : '';
@@ -20,6 +22,8 @@ const ChatBubble = ({
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls(
         'chat',
         {

@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export type MockupVariantType = 'code' | 'browser' | 'window' | 'phone';
 
 export interface MockupCodeLineType {
@@ -11,7 +13,7 @@ export interface MockupCodeLineType {
   className?: string;
 }
 
-export interface MockupType {
+export interface MockupType extends SafeHtmlProps<HTMLDivElement, 'children'> {
   /** Type of mockup frame */
   type?: MockupVariantType;
   /** Code lines when type is 'code' */

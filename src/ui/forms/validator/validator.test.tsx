@@ -9,12 +9,13 @@ describe('<Validator />', () => {
         <input type='email' required placeholder='mail@site.com' />
       </Validator>
     );
-    const validator = container.querySelector('.validator');
-    expect(validator).toBeInTheDocument();
-    expect(validator).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByText('Must be a valid email')).toHaveClass(
-      'validator-hint'
-    );
+    const input = container.querySelector('input.validator');
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    const hint = screen.getByText('Must be a valid email');
+    expect(hint).toHaveClass('validator-hint', 'visible!');
+    expect(hint).toHaveAttribute('role', 'alert');
+    expect(input).toHaveAttribute('aria-describedby', hint.id);
   });
 
   it('renders without aria-invalid when invalid is false', () => {
@@ -23,7 +24,7 @@ describe('<Validator />', () => {
         <input type='text' />
       </Validator>
     );
-    const validator = container.querySelector('.validator');
-    expect(validator).not.toHaveAttribute('aria-invalid');
+    const input = container.querySelector('input.validator');
+    expect(input).not.toHaveAttribute('aria-invalid');
   });
 });

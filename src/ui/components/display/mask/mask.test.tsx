@@ -24,4 +24,15 @@ describe('<Mask />', () => {
     );
     expect(screen.getByText('Masked content')).toBeInTheDocument();
   });
+
+  it('maps shape="square" to rounded-none instead of non-existent mask-square', () => {
+    const { container } = render(
+      <Mask shape='square'>
+        <div>Square content</div>
+      </Mask>
+    );
+    const el = container.firstChild as HTMLElement;
+    expect(el).toHaveClass('mask', 'rounded-none');
+    expect(el).not.toHaveClass('mask-square');
+  });
 });

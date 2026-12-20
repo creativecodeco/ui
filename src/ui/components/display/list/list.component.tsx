@@ -1,10 +1,20 @@
 import cls from 'classnames';
 
 import type { ListType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
-const List = ({ header, items = [], children, className }: ListType) => {
+const List = ({
+  ref,
+  header,
+  items = [],
+  children,
+  className,
+  ...restProps
+}: ListType) => {
   return (
     <ul
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('list bg-base-100 rounded-box shadow-md', className)}
       role='list'
     >

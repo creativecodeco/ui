@@ -1,17 +1,26 @@
 import cls from 'classnames';
 
 import type { MockupType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Mockup = ({
+  ref,
   type = 'code',
   lines = [],
   url = 'https://creativecode.com.co',
   children,
-  className
+  className,
+  ...restProps
 }: MockupType) => {
+  const safeRestProps = omitUnsafeHtmlProps(restProps);
+
   if (type === 'code') {
     return (
-      <div className={cls('mockup-code w-full', className)}>
+      <div
+        {...safeRestProps}
+        ref={ref}
+        className={cls('mockup-code w-full', className)}
+      >
         {lines.map((line, index) => (
           <pre
             key={line.id ?? index}
@@ -29,6 +38,8 @@ const Mockup = ({
   if (type === 'browser') {
     return (
       <div
+        {...safeRestProps}
+        ref={ref}
         className={cls(
           'mockup-browser border-base-300 border w-full',
           className
@@ -44,7 +55,11 @@ const Mockup = ({
 
   if (type === 'phone') {
     return (
-      <div className={cls('mockup-phone', className)}>
+      <div
+        {...safeRestProps}
+        ref={ref}
+        className={cls('mockup-phone', className)}
+      >
         <div className='mockup-phone-camera' />
         <div className='mockup-phone-display'>{children}</div>
       </div>
@@ -53,6 +68,8 @@ const Mockup = ({
 
   return (
     <div
+      {...safeRestProps}
+      ref={ref}
       className={cls('mockup-window border-base-300 border w-full', className)}
     >
       <div className='border-base-300 border-t px-4 py-8'>{children}</div>

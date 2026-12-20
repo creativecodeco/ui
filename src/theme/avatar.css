@@ -1,43 +1,45 @@
-.avatar-size-xs {
-  @apply w-8;
+@layer components {
+  .avatar-size-xs {
+    @apply w-8;
 
-  > span {
-    @apply text-xs;
+    > span {
+      @apply text-xs;
+    }
   }
-}
 
-.avatar-size-sm {
-  @apply w-12;
+  .avatar-size-sm {
+    @apply w-12;
 
-  > span {
-    @apply text-sm;
+    > span {
+      @apply text-sm;
+    }
   }
-}
 
-.avatar-size-md {
-  @apply w-16;
+  .avatar-size-md {
+    @apply w-16;
 
-  > span {
-    @apply text-xl;
+    > span {
+      @apply text-xl;
+    }
   }
-}
 
-.avatar-size-lg {
-  @apply w-24;
+  .avatar-size-lg {
+    @apply w-24;
 
-  > span {
-    @apply text-3xl;
+    > span {
+      @apply text-3xl;
+    }
   }
-}
 
-.avatar-size-xl {
-  @apply w-32;
+  .avatar-size-xl {
+    @apply w-32;
 
-  > span {
-    @apply text-4xl;
+    > span {
+      @apply text-4xl;
+    }
   }
-}
 
-.avatar-ring {
-  @apply ring ring-primary ring-offset-base-100 ring-offset-2;
+  .avatar-ring {
+    @apply ring-2 ring-primary ring-offset-base-100 ring-offset-2;
+  }
 }

@@ -11,6 +11,8 @@ export interface CalendarType {
   maxDate?: string;
   /** Semantic color variant for the selected date */
   color?: ColorType;
+  /** Optional BCP 47 locale for localized month/weekday labels (e.g. 'es-CO', 'en-US') */
+  locale?: string;
   /** Custom CSS classes */
   className?: string;
 }
