@@ -2,6 +2,13 @@
 
 # Changelog
 
+## v2.9.1 - Security Override for `css-what` & Zero Audit Vulnerabilities
+
+### 🔒 Security & Maintenance
+
+- Add `css-what` (`^8.1.0`) override in `package.json` to resolve the transitive vulnerability via `@storybook/react-webpack5` → `css-select@4.3.0`, reaching **0 `npm audit` vulnerabilities**.
+- Scope `minimatch` (`^3.1.5`) override for `@eslint/config-array`, `eslint`, and `eslint-plugin-react` to keep `npm ls` clean with zero `ELSPROBLEMS`.
+
 ## v2.9.0 - Component Quality, WAI-ARIA Accessibility, React 19 Refs & Motion Polish
 
 ### ✨ Enhancements & Bug Fixes (Phases 1–3)
