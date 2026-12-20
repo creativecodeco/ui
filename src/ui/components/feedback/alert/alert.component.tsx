@@ -2,8 +2,10 @@ import { useMemo } from 'react';
 import cls from 'classnames';
 
 import type { AlertType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Alert = ({
+  ref,
   children,
   status = 'info',
   variant,
@@ -11,16 +13,24 @@ const Alert = ({
   title,
   icon: Icon,
   onClose,
-  className
+  className,
+  ...restProps
 }: AlertType) => {
   const renderedIcon = useMemo(() => {
     if (!Icon) return null;
-    return <Icon className='w-6 h-6 shrink-0 stroke-current' />;
+    return (
+      <Icon aria-hidden='true' className='w-6 h-6 shrink-0 stroke-current' />
+    );
   }, [Icon]);
+
+  const isAssertive = status === 'error' || status === 'warning';
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       role='alert'
+      aria-live={isAssertive ? 'assertive' : 'polite'}
       className={cls('alert', className, {
         'alert-info': status === 'info',
         'alert-success': status === 'success',

@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export interface CarouselItemType {
   id?: string | number;
   content?: React.ReactNode;
@@ -5,7 +7,7 @@ export interface CarouselItemType {
   alt?: string;
 }
 
-export interface CarouselType {
+export interface CarouselType extends SafeHtmlProps<HTMLElement, 'children'> {
   /** Carousel items */
   items?: CarouselItemType[];
   /** Custom children elements */
@@ -16,6 +18,14 @@ export interface CarouselType {
   vertical?: boolean;
   /** Full width items */
   fullWidth?: boolean;
+  /** Show previous/next navigation buttons */
+  showControls?: boolean;
+  /** Show dot slide indicators */
+  showIndicators?: boolean;
+  /** Accessible label for the carousel region */
+  ariaLabel?: string;
+  /** Callback fired when active slide changes via controls, indicators, or keyboard */
+  onSlideChange?: (index: number) => void;
   /** Custom CSS classes */
   className?: string;
 }

@@ -2,6 +2,27 @@
 
 # Changelog
 
+## v2.9.0 - Component Quality, WAI-ARIA Accessibility, React 19 Refs & Motion Polish
+
+### ✨ Enhancements & Bug Fixes (Phases 1–3)
+
+- **DaisyUI v5 & Tailwind v4 Compatibility**:
+  - `Drawer`, `Modal`, `Otp`, `Skeleton`, `Progress`, `Swap`, `AvatarGroup`, `Steps`, `Tabs`, `Join`, `Mask`, `Validator`, `TextArea`, `FileInput`, `TextBox`: Fix DaisyUI v5 class/DOM mismatches (overlay toggle without sticky `drawer-open`, focus-preserving `onCloseRef` + body scroll lock, OTP slot ordering & required pattern, shimmer bar without `skeleton-text` on empty skeletons, `progress` height mapping, `Swap` `indeterminate` prop, responsive `AvatarGroup` overlap & derived initials, semantic `<ol>` + explicit color precedence in `Steps`, `Tabs` bottom layout + roving `tabIndex` + ARIA linkage, recursive `React.Fragment` flattening in `Join`, `Validator` Tailwind v4 `visible!` + `role="alert"`, `Mask` square handling, and working `bordered={false}`).
+  - Wrap custom rules across `src/theme/*.css` inside `@layer components` so Tailwind v4 utilities override cleanly, center `TextBox` icons optically (`top-1/2 -translate-y-1/2`), update `.avatar-ring` to `ring-2`, and add motion-safe transitions (`--ease-out`, `--ease-drawer`, `@starting-style`, `prefers-reduced-motion`, touch guards).
+  - Move `classnames` to runtime `dependencies` and replace `react-icons` runtime import in `Dropdown` with an inline chevron SVG.
+- **High-Impact UX & WAI-ARIA Accessibility**:
+  - `Dropdown`: Full WAI-ARIA Combobox (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`), keyboard navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Escape`), case-insensitive filtering while typing, click-outside/Escape restoration, and accessible chevron toggle button.
+  - `TextBox`: Replace invalid nested `<label>` layout with semantic `<div class="form-control">` + `<label htmlFor>`, real `<button type="button">` for `rightButton` (`rightButtonLabel`, `onRightButtonClick`), and unified `aria-invalid` / `aria-describedby` / `role="alert"`.
+  - `Calendar`: Add `locale` (`Intl.DateTimeFormat` in UTC), external `value` month sync, `role="grid"` / `role="columnheader"`, `aria-current="date"`, and arrow-key day navigation.
+  - `MegaMenu`, `ActionDropdown`, `Fab`: Real `<button type="button">` triggers with `aria-expanded` / `aria-controls`, `Escape` focus restoration, keyboard navigation, and `noopener noreferrer` for external links.
+  - `Toast`, `Diff`, `Carousel`, `Accordion`, `Rating`, `Avatar`, `Table`: Add `Toast` auto-dismiss (`duration` paused on hover/focus) + `onClose` + `z-50` + assertive error role; `Diff` `role="img"` + keyboard `tabIndex`; `Carousel` ARIA semantics + optional `showControls`/`showIndicators` + keyboard nav; `Accordion` optional `name` (`useId()`), controlled/uncontrolled keys, single-mode collapse & disabled options; `Rating` uncontrolled `defaultValue`, step rounding & non-disabled `readonly`; `Avatar` `alt`, `fallback`, safe relative image paths, `onError` initials fallback & `sr-only` status; `Table` `scope="col"`, `caption`, `sortable`/`aria-sort`, `loading` skeletons, `emptyMessage` & keyboard-accessible `onRowClick`.
+  - `Checkbox`, `Radio`, `RadioList`, `Select`, `Filter`, `Range`, `Toggle`, `Menu`, `Footer`, `Breadcrumb`, `Dock`, `Navbar`, `Divider`, `Pagination`, `Hero`, `Card`, `Alert`, `Countdown`, `RadialProgress`, `Tooltip`, `Badge`, `Button`, `Status`, `HoverGallery`: Add `useId()` + `aria-describedby` error linkage, `Toggle` `role="switch"`, `Filter` uncontrolled `defaultValue`, `Menu` persistent submenu collapse + `aria-current="page"`, `Footer` action buttons & `aria-labelledby`, `Hero`/`Card` `titleAs`, `Countdown` `size="xl"` & 3-digit values, `Tooltip` `Escape` dismiss + `aria-describedby`, `Badge` semantic `<span>`, `Button` `sr-only` loading label, `Status` `motion-safe` animations, and `HoverGallery` click/keyboard cycling.
+- **React 19 `ref` & `SafeHtmlProps` Passthrough**:
+  - Introduce `SafeHtmlProps` (`src/types/ui/base/dom.types.ts`) and `omitUnsafeHtmlProps` / `mergeRefs` (`src/utils/dom.utils.ts`) and forward React 19 `ref` and safe HTML attributes (`id`, `data-*`, `aria-*`, etc.) across all 51 UI components while stripping `dangerouslySetInnerHTML`.
+- **Dependency Overrides & Tests**:
+  - Add targeted `overrides` for `eslint-plugin-react.minimatch`, `glob`, and `minimatch` to drop `npm audit` findings from 26 to 7 moderate (0 high/critical).
+  - Expand unit test coverage to **72 test suites** (**309 passing tests**, **19 snapshots**).
+
 ## v2.8.0 - Deep Component Security Hardening, Dependency Upgrades & Cleanup
 
 ### 🔒 Security Hardening

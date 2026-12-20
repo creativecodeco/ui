@@ -1,19 +1,24 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import cls from 'classnames';
 
 import type { TabsType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Tabs = ({
+  ref,
   items = [],
   activeId: controlledActiveId,
   onChange,
   variant = 'bordered',
   position,
   size = 'md',
-  className
+  className,
+  ...restProps
 }: TabsType) => {
+  const baseId = useId();
+  const firstEnabledId = items.find((item) => !item.disabled)?.id ?? '';
   const [internalActiveId, setInternalActiveId] = useState(
-    () => items.find((item) => !item.disabled)?.id ?? ''
+    () => firstEnabledId
   );
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -61,12 +66,21 @@ const Tabs = ({
     }
   };
 
-  const activeItem = items.find(
+  const matchedItem = items.find(
     (item) => item.id === activeId && !item.disabled
   );
+  const activeItem =
+    matchedItem ??
+    (!isControlled
+      ? items.find((item) => item.id === firstEnabledId && !item.disabled)
+      : undefined);
 
   return (
-    <div>
+    <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      className={cls({ 'flex flex-col-reverse': position === 'bottom' })}
+    >
       <div
         role='tablist'
         className={cls('tabs flex-wrap', className, {
@@ -81,15 +95,23 @@ const Tabs = ({
         {items.map((item, index) => {
           const Icon = item.icon;
           const isActive = item.id === activeItem?.id;
+          const isTabbable =
+            !item.disabled &&
+            (isActive || (!activeItem && item.id === firstEnabledId));
+          const tabId = `${baseId}-tab-${item.id}`;
+          const panelId = `${baseId}-panel-${item.id}`;
           return (
             <button
               ref={(el) => {
                 tabRefs.current[index] = el;
               }}
+              id={tabId}
               type='button'
               key={item.id}
               role='tab'
+              tabIndex={isTabbable ? 0 : -1}
               aria-selected={isActive}
+              aria-controls={panelId}
               className={cls('tab', {
                 'tab-active': isActive,
                 'tab-disabled': item.disabled
@@ -98,14 +120,26 @@ const Tabs = ({
               onKeyDown={(e) => handleKeyDown(e, index)}
               disabled={item.disabled}
             >
-              {Icon && <Icon className='mr-2 inline-block h-4 w-4' />}
+              {Icon && (
+                <Icon
+                  aria-hidden='true'
+                  className='mr-2 inline-block h-4 w-4'
+                />
+              )}
               {item.label}
             </button>
           );
         })}
       </div>
-      {activeItem?.content && (
-        <div className='py-4' role='tabpanel' data-testid='tab-content'>
+      {activeItem?.content !== undefined && activeItem?.content !== null && (
+        <div
+          id={`${baseId}-panel-${activeItem.id}`}
+          aria-labelledby={`${baseId}-tab-${activeItem.id}`}
+          tabIndex={0}
+          className='py-4'
+          role='tabpanel'
+          data-testid='tab-content'
+        >
           {activeItem.content}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import cls from 'classnames';
 
 import type { ToggleType } from '@/types';
@@ -21,13 +21,21 @@ const Toggle = forwardRef<HTMLInputElement, ToggleType>(
     },
     ref
   ) => {
+    const generatedId = useId();
+    const toggleId = id ?? generatedId;
+    const errorId = `${toggleId}-error`;
+    const hasError = Boolean(isError || error);
     const isReadOnly = checked !== undefined && !onChange;
+    const isInteractive = !disabled && !isReadOnly;
 
     return (
       <div className='form-control'>
         <label
-          className='label cursor-pointer justify-start gap-3'
-          htmlFor={id}
+          className={cls('label justify-start gap-3', {
+            'cursor-pointer': isInteractive,
+            'cursor-not-allowed opacity-60': disabled
+          })}
+          htmlFor={toggleId}
         >
           {label && position === 'left' && (
             <span className='label-text'>{label}</span>
@@ -35,21 +43,23 @@ const Toggle = forwardRef<HTMLInputElement, ToggleType>(
           <input
             ref={ref}
             type='checkbox'
-            id={id}
+            role='switch'
+            id={toggleId}
             name={name}
             checked={checked}
             onChange={(e) => {
-              if (!disabled && !isReadOnly) {
+              if (isInteractive) {
                 onChange?.(e);
               }
             }}
             aria-readonly={isReadOnly || undefined}
             disabled={Boolean(disabled || isReadOnly)}
-            aria-invalid={Boolean(isError || error) || undefined}
+            aria-invalid={hasError || undefined}
+            aria-describedby={error ? errorId : undefined}
             className={cls('toggle', className, {
               [`toggle-${color}`]: color,
               [`toggle-${size}`]: Boolean(size),
-              'toggle-error': Boolean(isError || error)
+              'toggle-error': hasError
             })}
           />
           {label && position === 'right' && (
@@ -57,7 +67,7 @@ const Toggle = forwardRef<HTMLInputElement, ToggleType>(
           )}
         </label>
         {error && (
-          <span role='alert' className='text-xs text-error mt-1'>
+          <span id={errorId} role='alert' className='text-xs text-error mt-1'>
             {error}
           </span>
         )}

@@ -1,16 +1,25 @@
 import cls from 'classnames';
 
 import type { NavbarType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Navbar = ({
+  ref,
   brand,
   startContent,
   centerContent,
   endContent,
-  className
+  ariaLabel = 'Main navigation',
+  className,
+  ...restProps
 }: NavbarType) => {
   return (
-    <div className={cls('navbar bg-base-100 shadow-md', className)}>
+    <nav
+      aria-label={ariaLabel}
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      className={cls('navbar bg-base-100 shadow-md', className)}
+    >
       <div className='navbar-start'>
         {startContent}
         {brand && <div className='text-xl font-bold px-2'>{brand}</div>}
@@ -19,7 +28,7 @@ const Navbar = ({
         <div className='navbar-center hidden lg:flex'>{centerContent}</div>
       )}
       {endContent && <div className='navbar-end'>{endContent}</div>}
-    </div>
+    </nav>
   );
 };
 

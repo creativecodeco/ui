@@ -1,51 +1,53 @@
-.radio-color-primary {
-  @apply radio-primary;
-}
+@layer components {
+  .radio-color-primary {
+    @apply radio-primary;
+  }
 
-.radio-color-secondary {
-  @apply radio-secondary;
-}
+  .radio-color-secondary {
+    @apply radio-secondary;
+  }
 
-.radio-color-accent {
-  @apply radio-accent;
-}
+  .radio-color-accent {
+    @apply radio-accent;
+  }
 
-.radio-color-neutral {
-  @apply radio-neutral;
-}
+  .radio-color-neutral {
+    @apply radio-neutral;
+  }
 
-.radio-color-success {
-  @apply radio-success;
-}
+  .radio-color-success {
+    @apply radio-success;
+  }
 
-.radio-color-warning {
-  @apply radio-warning;
-}
+  .radio-color-warning {
+    @apply radio-warning;
+  }
 
-.radio-color-info {
-  @apply radio-info;
-}
+  .radio-color-info {
+    @apply radio-info;
+  }
 
-.radio-color-error {
-  @apply radio-error;
-}
+  .radio-color-error {
+    @apply radio-error;
+  }
 
-.radio-size-xs {
-  @apply radio-xs;
-}
+  .radio-size-xs {
+    @apply radio-xs;
+  }
 
-.radio-size-sm {
-  @apply radio-sm;
-}
+  .radio-size-sm {
+    @apply radio-sm;
+  }
 
-.radio-size-md {
-  @apply radio-md;
-}
+  .radio-size-md {
+    @apply radio-md;
+  }
 
-.radio-size-lg {
-  @apply radio-lg;
-}
+  .radio-size-lg {
+    @apply radio-lg;
+  }
 
-.radio-size-xl {
-  @apply radio-xl;
+  .radio-size-xl {
+    @apply radio-xl;
+  }
 }

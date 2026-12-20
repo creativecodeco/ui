@@ -11,12 +11,18 @@ describe('<Progress />', () => {
     expect(progress).toHaveAttribute('max', '100');
   });
 
-  it('applies color and size classes', () => {
+  it('applies color, height size class, and custom ariaLabel', () => {
     const { container } = render(
-      <Progress color='primary' size='lg' value={70} />
+      <Progress
+        color='primary'
+        size='lg'
+        value={70}
+        ariaLabel='Upload progress'
+      />
     );
     const progress = container.querySelector('progress');
-    expect(progress).toHaveClass('progress', 'progress-primary', 'progress-lg');
+    expect(progress).toHaveClass('progress', 'progress-primary', 'h-3');
+    expect(progress).toHaveAttribute('aria-label', 'Upload progress');
   });
 
   it('renders indeterminate state when value is omitted', () => {

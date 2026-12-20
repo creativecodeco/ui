@@ -36,4 +36,56 @@ describe('<Menu />', () => {
     const { container } = render(<Menu items={items} horizontal />);
     expect(container.querySelector('ul')).toHaveClass('menu-horizontal');
   });
+
+  it('sets aria-current="page" on active items, secures target="_blank", and keeps collapsed submenu state', () => {
+    const { rerender, container } = render(
+      <Menu
+        items={[
+          {
+            id: 'docs',
+            label: 'Docs',
+            href: 'https://example.com',
+            target: '_blank',
+            active: true
+          },
+          {
+            id: 'group',
+            label: 'Group',
+            children: [{ id: 'child', label: 'Child' }]
+          }
+        ]}
+      />
+    );
+
+    const link = screen.getByRole('link', { name: 'Docs' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const details = container.querySelector('details') as HTMLDetailsElement;
+    expect(details.open).toBe(true);
+    details.open = false;
+    fireEvent(details, new Event('toggle'));
+
+    rerender(
+      <Menu
+        items={[
+          {
+            id: 'docs',
+            label: 'Docs',
+            href: 'https://example.com',
+            target: '_blank',
+            active: true
+          },
+          {
+            id: 'group',
+            label: 'Group',
+            children: [{ id: 'child', label: 'Child' }]
+          }
+        ]}
+      />
+    );
+    expect(
+      (container.querySelector('details') as HTMLDetailsElement).open
+    ).toBe(false);
+  });
 });

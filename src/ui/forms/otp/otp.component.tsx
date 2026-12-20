@@ -1,10 +1,10 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import cls from 'classnames';
 
 import type { OtpType } from '@/types';
 
 const MIN_OTP_LENGTH = 1;
-const MAX_OTP_LENGTH = 32;
+const MAX_OTP_LENGTH = 8;
 
 const Otp = forwardRef<HTMLInputElement, OtpType>(
   (
@@ -25,6 +25,11 @@ const Otp = forwardRef<HTMLInputElement, OtpType>(
     },
     ref
   ) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const labelId = `${inputId}-label`;
+    const errorId = `${inputId}-error`;
+    const hasError = Boolean(isError || error);
     const safeLength = Number.isFinite(length)
       ? Math.min(Math.max(Math.trunc(length), MIN_OTP_LENGTH), MAX_OTP_LENGTH)
       : 6;
@@ -33,25 +38,30 @@ const Otp = forwardRef<HTMLInputElement, OtpType>(
     return (
       <div className={cls('form-control', className)}>
         {label && (
-          <label className='label' htmlFor={id}>
+          <span id={labelId} className='label'>
             <span className='label-text'>{label}</span>
-          </label>
+          </span>
         )}
         <label
+          htmlFor={inputId}
           className={cls('otp', {
-            [`otp-${color}`]: Boolean(color),
+            [`otp-${color}`]: Boolean(color) && !hasError,
             [`otp-${size}`]: Boolean(size),
             'otp-joined': joined,
-            'otp-error': Boolean(isError || error)
+            'otp-error': hasError
           })}
         >
+          {slots.map((slot) => (
+            <span key={slot} aria-hidden='true' />
+          ))}
           <input
             ref={ref}
-            id={id}
+            id={inputId}
             name={name}
             type='text'
             inputMode='numeric'
-            pattern='[0-9]*'
+            required
+            pattern={`[0-9]{${safeLength}}`}
             autoComplete='one-time-code'
             autoCorrect='off'
             autoCapitalize='off'
@@ -59,22 +69,24 @@ const Otp = forwardRef<HTMLInputElement, OtpType>(
             maxLength={safeLength}
             value={value}
             disabled={disabled}
-            aria-label={label ?? 'One-time password'}
-            aria-invalid={Boolean(isError || error) || undefined}
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={!label ? 'One-time password' : undefined}
+            aria-invalid={hasError || undefined}
+            aria-describedby={error ? errorId : undefined}
             onChange={(e) => {
               if (disabled) return;
               const sanitized = e.target.value
                 .replace(/\D+/g, '')
                 .slice(0, safeLength);
+              if (value === undefined) {
+                e.target.value = sanitized;
+              }
               onChange?.(sanitized);
             }}
           />
-          {slots.map((slot) => (
-            <span key={slot} aria-hidden='true' />
-          ))}
         </label>
         {error && (
-          <span role='alert' className='text-xs text-error mt-1'>
+          <span id={errorId} role='alert' className='text-xs text-error mt-1'>
             {error}
           </span>
         )}

@@ -5,37 +5,44 @@ exports[`<Dropdown /> snapshot 1`] = `
   <div
     class="block dropdown"
   >
-    <label
-      class="form-control w-full flex flex-row gap-2"
-      for="test"
+    <div
+      class="form-control w-full"
     >
       <div
-        class="relative"
+        class="relative w-full"
       >
         <input
-          class="input input-bordered w-full textbox-size-md textbox-with-right-icon"
+          aria-autocomplete="list"
+          aria-controls="options-test"
+          aria-expanded="false"
+          class="input w-full textbox-size-md textbox-with-right-icon"
           data-testid="test"
           id="test"
           name="test"
-          tabindex="0"
+          role="combobox"
           value=""
         />
-        <svg
-          class="textbox-right-icon textbox-right-icon-size-md cursor-pointer"
-          fill="currentColor"
-          height="1em"
-          stroke="currentColor"
-          stroke-width="0"
-          viewBox="0 0 320 512"
-          width="1em"
-          xmlns="http://www.w3.org/2000/svg"
+        <button
+          aria-label="Open options"
+          class="textbox-right-icon flex items-center justify-center bg-transparent border-0 p-0 textbox-right-icon-size-md cursor-pointer"
+          type="button"
         >
-          <path
-            d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"
-          />
-        </svg>
+          <svg
+            aria-hidden="true"
+            fill="currentColor"
+            height="1em"
+            viewBox="0 0 20 20"
+            width="1em"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+              fill-rule="evenodd"
+            />
+          </svg>
+        </button>
       </div>
-    </label>
+    </div>
   </div>
 </div>
 `;
@@ -45,52 +52,65 @@ exports[`<Dropdown /> snapshot full 1`] = `
   <div
     class="block dropdown"
   >
-    <label
-      class="form-control w-full flex flex-row gap-2"
-      for="test"
+    <div
+      class="form-control w-full"
     >
-      <div
+      <label
         class="label"
+        for="test"
       >
         <span
           class="label-text"
         >
           Label
         </span>
-      </div>
+      </label>
       <div
-        class="relative"
+        class="relative w-full"
       >
         <input
-          class="input input-bordered w-full textbox-size-md input-error textbox-with-right-icon"
+          aria-autocomplete="list"
+          aria-controls="options-test"
+          aria-describedby="test-error"
+          aria-expanded="false"
+          aria-invalid="true"
+          class="input w-full textbox-size-md input-error textbox-with-right-icon"
           data-testid="test"
           disabled=""
           id="test"
           name="test"
-          tabindex="0"
+          role="combobox"
           value=""
         />
-        <svg
-          class="textbox-right-icon textbox-right-icon-size-md cursor-not-allowed"
-          fill="currentColor"
-          height="1em"
-          stroke="currentColor"
-          stroke-width="0"
-          viewBox="0 0 320 512"
-          width="1em"
-          xmlns="http://www.w3.org/2000/svg"
+        <button
+          aria-label="Open options"
+          class="textbox-right-icon flex items-center justify-center bg-transparent border-0 p-0 textbox-right-icon-size-md cursor-not-allowed opacity-50"
+          disabled=""
+          type="button"
         >
-          <path
-            d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"
-          />
-        </svg>
+          <svg
+            aria-hidden="true"
+            fill="currentColor"
+            height="1em"
+            viewBox="0 0 20 20"
+            width="1em"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+              fill-rule="evenodd"
+            />
+          </svg>
+        </button>
       </div>
       <p
-        class="text-error flex items-center"
+        class="text-xs text-error mt-1"
+        id="test-error"
+        role="alert"
       >
         Error
       </p>
-    </label>
+    </div>
   </div>
 </div>
 `;

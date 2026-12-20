@@ -1,10 +1,21 @@
 import cls from 'classnames';
 
 import type { DockType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
-const Dock = ({ items = [], size, className }: DockType) => {
+const Dock = ({
+  ref,
+  items = [],
+  size,
+  ariaLabel = 'Dock navigation',
+  className,
+  ...restProps
+}: DockType) => {
   return (
-    <div
+    <nav
+      aria-label={ariaLabel}
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls(
         'dock',
         {
@@ -19,6 +30,7 @@ const Dock = ({ items = [], size, className }: DockType) => {
           <button
             key={key}
             type='button'
+            aria-current={item.active ? 'page' : undefined}
             onClick={item.onClick}
             disabled={item.disabled}
             className={cls({
@@ -31,7 +43,7 @@ const Dock = ({ items = [], size, className }: DockType) => {
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 };
 

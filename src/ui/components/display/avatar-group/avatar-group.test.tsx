@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import AvatarGroup from './avatar-group.component';
 
@@ -37,5 +37,20 @@ describe('<AvatarGroup />', () => {
   it('applies xl size class', () => {
     const { container } = render(<AvatarGroup avatars={avatars} size='xl' />);
     expect(container.querySelector('.avatar > div')).toHaveClass('w-20');
+  });
+
+  it('scales negative overlap for xs size and falls back to derived initials on image error', () => {
+    const { container } = render(
+      <AvatarGroup
+        size='xs'
+        avatars={[
+          { id: 1, src: 'https://example.com/broken.png', alt: 'Jane Doe' }
+        ]}
+      />
+    );
+    expect(container.querySelector('.avatar-group')).toHaveClass('-space-x-2');
+    const img = screen.getByAltText('Jane Doe');
+    fireEvent.error(img);
+    expect(screen.getByText('JD')).toBeInTheDocument();
   });
 });

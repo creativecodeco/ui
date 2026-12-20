@@ -1,4 +1,4 @@
-import type { SizeType } from '@/types';
+import type { SafeHtmlProps, SizeType } from '@/types';
 
 export interface MegaMenuLinkType {
   /** Unique identifier for the link */
@@ -9,6 +9,10 @@ export interface MegaMenuLinkType {
   description?: React.ReactNode;
   /** Target URL */
   href?: string;
+  /** Optional link target */
+  target?: string;
+  /** Optional link rel attribute */
+  rel?: string;
   /** Click callback */
   onClick?: () => void;
 }
@@ -33,7 +37,7 @@ export interface MegaMenuItemType {
   active?: boolean;
 }
 
-export interface MegaMenuType {
+export interface MegaMenuType extends SafeHtmlProps<HTMLElement> {
   /** Top-level mega-menu items */
   items: MegaMenuItemType[];
   /** Size variant */

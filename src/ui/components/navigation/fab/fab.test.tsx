@@ -38,4 +38,24 @@ describe('<Fab />', () => {
     fireEvent.click(screen.getByText('★'));
     expect(onMain).toHaveBeenCalledTimes(1);
   });
+
+  it('uses an accessible button trigger with aria-expanded and closes on Escape', () => {
+    render(
+      <Fab icon='+' actions={[{ id: 'share', label: 'Share', icon: '↗' }]} />
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Open actions' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'true');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    const shareButton = screen.getByRole('button', { name: 'Share' });
+    expect(shareButton).toBeInTheDocument();
+
+    fireEvent.keyDown(shareButton, { key: 'Escape' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
 });

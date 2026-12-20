@@ -12,11 +12,15 @@ export interface FilterType {
   name: string;
   /** Array of filter options */
   options: FilterOptionType[];
-  /** Currently selected filter value */
+  /** Currently selected filter value (controlled) */
   value?: string;
+  /** Initial selected filter value (uncontrolled) */
+  defaultValue?: string;
   /** Callback fired when selection changes or resets */
   onChange?: (value: string) => void;
-  /**Accessible label for the reset button */
+  /** Accessible label for the filter radio group */
+  ariaLabel?: string;
+  /** Accessible label for the reset button */
   resetLabel?: string;
   /** Button size variant */
   size?: SizeType;

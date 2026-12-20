@@ -1,15 +1,28 @@
 import cls from 'classnames';
 
 import type { DiffType } from '@/types';
-import { sanitizeAspectRatio } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeAspectRatio } from '@/utils';
 
-const Diff = ({ item1, item2, aspectRatio = '16/9', className }: DiffType) => {
+const Diff = ({
+  ref,
+  item1,
+  item2,
+  aspectRatio = '16/9',
+  ariaLabel = 'Image comparison',
+  className,
+  style,
+  ...restProps
+}: DiffType) => {
   const safeAspectRatio = sanitizeAspectRatio(aspectRatio) ?? '16/9';
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
+      role='img'
+      aria-label={ariaLabel}
       className={cls('diff', className)}
-      style={{ aspectRatio: safeAspectRatio }}
+      style={{ ...style, aspectRatio: safeAspectRatio }}
     >
       <div className='diff-item-1'>{item1}</div>
       <div className='diff-item-2'>{item2}</div>

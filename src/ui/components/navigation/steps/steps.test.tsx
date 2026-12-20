@@ -34,4 +34,23 @@ describe('<Steps />', () => {
     expect(stepElements[1]).toHaveClass('step-primary');
     expect(stepElements[2]).not.toHaveClass('step-primary');
   });
+
+  it('preserves explicit step color without overriding with step-primary and uses semantic <ol>', () => {
+    const { container } = render(
+      <Steps
+        items={[
+          { title: 'Done', color: 'success' },
+          { title: 'Blocked', color: 'error' },
+          { title: 'Pending' }
+        ]}
+        activeStep={1}
+      />
+    );
+    expect(container.querySelector('ol.steps')).toBeInTheDocument();
+    const stepElements = container.querySelectorAll('.step');
+    expect(stepElements[0]).toHaveClass('step-success');
+    expect(stepElements[0]).not.toHaveClass('step-primary');
+    expect(stepElements[1]).toHaveClass('step-error');
+    expect(stepElements[1]).not.toHaveClass('step-primary');
+  });
 });

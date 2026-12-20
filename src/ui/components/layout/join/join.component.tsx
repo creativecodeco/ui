@@ -2,10 +2,34 @@ import React from 'react';
 import cls from 'classnames';
 
 import type { JoinType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
-const Join = ({ children, vertical = false, className }: JoinType) => {
+const applyJoinItem = (nodes: React.ReactNode): React.ReactNode =>
+  React.Children.map(nodes, (child) => {
+    if (!React.isValidElement(child)) return child;
+    if (child.type === React.Fragment) {
+      const fragment = child as React.ReactElement<{
+        children?: React.ReactNode;
+      }>;
+      return applyJoinItem(fragment.props.children);
+    }
+    const element = child as React.ReactElement<{ className?: string }>;
+    return React.cloneElement(element, {
+      className: cls(element.props.className, 'join-item')
+    });
+  });
+
+const Join = ({
+  ref,
+  children,
+  vertical = false,
+  className,
+  ...restProps
+}: JoinType) => {
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls(
         'join',
         {
@@ -15,13 +39,7 @@ const Join = ({ children, vertical = false, className }: JoinType) => {
         className
       )}
     >
-      {React.Children.map(children, (child) => {
-        if (!React.isValidElement(child)) return child;
-        const element = child as React.ReactElement<{ className?: string }>;
-        return React.cloneElement(element, {
-          className: cls(element.props.className, 'join-item')
-        });
-      })}
+      {applyJoinItem(children)}
     </div>
   );
 };

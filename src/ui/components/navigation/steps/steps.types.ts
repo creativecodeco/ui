@@ -1,4 +1,4 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
 export interface StepItem {
   id?: string;
@@ -7,7 +7,7 @@ export interface StepItem {
   icon?: React.ReactNode;
 }
 
-export interface StepsType {
+export interface StepsType extends SafeHtmlProps<HTMLOListElement> {
   items: StepItem[];
   activeStep?: number;
   vertical?: boolean;

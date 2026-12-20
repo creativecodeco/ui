@@ -1,12 +1,15 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import cls from 'classnames';
 
 import type { RatingType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const MAX_RATING_ITEMS = 20;
 
 const Rating = ({
-  value = 0,
+  ref,
+  value,
+  defaultValue = 0,
   max = 5,
   onChange,
   color = 'primary',
@@ -16,7 +19,9 @@ const Rating = ({
   disabled = false,
   readonly = false,
   name,
-  className
+  ariaLabel = 'Rating',
+  className,
+  ...restProps
 }: RatingType) => {
   const generatedId = useId();
   const groupName = name ?? `rating-group-${generatedId}`;
@@ -24,12 +29,36 @@ const Rating = ({
     ? Math.min(Math.max(Math.floor(max), 0), MAX_RATING_ITEMS)
     : 5;
   const itemsCount = half ? safeMax * 2 : safeMax;
+  const step = half ? 0.5 : 1;
   const isLocked = Boolean(disabled || readonly);
+
+  const [internalValue, setInternalValue] = useState<number>(defaultValue);
+  const isControlled = value !== undefined;
+  const rawValue = isControlled ? value : internalValue;
+  const normalizedValue = Number.isFinite(rawValue)
+    ? Math.min(Math.max(Math.round(rawValue / step) * step, 0), safeMax)
+    : 0;
+
+  const handleSelect = (nextValue: number) => {
+    if (isLocked) {
+      return;
+    }
+
+    if (!isControlled) {
+      setInternalValue(nextValue);
+    }
+
+    onChange?.(nextValue);
+  };
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       role='radiogroup'
-      aria-label='Rating'
+      aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
+      aria-readonly={readonly || undefined}
       className={cls(
         'rating',
         {
@@ -45,9 +74,10 @@ const Rating = ({
         name={groupName}
         aria-label='Reset rating'
         className='rating-hidden'
-        checked={value === 0}
-        disabled={isLocked}
-        onChange={() => !isLocked && onChange?.(0)}
+        checked={normalizedValue === 0}
+        disabled={disabled}
+        readOnly={readonly}
+        onChange={() => handleSelect(0)}
       />
 
       {Array.from({ length: itemsCount }).map((_, idx) => {
@@ -62,13 +92,15 @@ const Rating = ({
             name={groupName}
             value={itemValue}
             aria-label={`Rate ${itemValue} out of ${safeMax}`}
-            checked={value === itemValue}
-            disabled={isLocked}
-            onChange={() => !isLocked && onChange?.(itemValue)}
+            checked={normalizedValue === itemValue}
+            disabled={disabled}
+            readOnly={readonly}
+            onChange={() => handleSelect(itemValue)}
             className={cls('mask', `mask-${shape}`, {
               'mask-half-1': isHalf1,
               'mask-half-2': isHalf2,
-              [`bg-${color}`]: Boolean(color)
+              [`bg-${color}`]: Boolean(color),
+              'cursor-default': readonly && !disabled
             })}
           />
         );

@@ -1,51 +1,53 @@
-.checkbox-color-primary {
-  @apply checkbox-primary;
-}
+@layer components {
+  .checkbox-color-primary {
+    @apply checkbox-primary;
+  }
 
-.checkbox-color-secondary {
-  @apply checkbox-secondary;
-}
+  .checkbox-color-secondary {
+    @apply checkbox-secondary;
+  }
 
-.checkbox-color-accent {
-  @apply checkbox-accent;
-}
+  .checkbox-color-accent {
+    @apply checkbox-accent;
+  }
 
-.checkbox-color-neutral {
-  @apply checkbox-neutral;
-}
+  .checkbox-color-neutral {
+    @apply checkbox-neutral;
+  }
 
-.checkbox-color-success {
-  @apply checkbox-success;
-}
+  .checkbox-color-success {
+    @apply checkbox-success;
+  }
 
-.checkbox-color-warning {
-  @apply checkbox-warning;
-}
+  .checkbox-color-warning {
+    @apply checkbox-warning;
+  }
 
-.checkbox-color-info {
-  @apply checkbox-info;
-}
+  .checkbox-color-info {
+    @apply checkbox-info;
+  }
 
-.checkbox-color-error {
-  @apply checkbox-error;
-}
+  .checkbox-color-error {
+    @apply checkbox-error;
+  }
 
-.checkbox-size-xs {
-  @apply checkbox-xs;
-}
+  .checkbox-size-xs {
+    @apply checkbox-xs;
+  }
 
-.checkbox-size-sm {
-  @apply checkbox-sm;
-}
+  .checkbox-size-sm {
+    @apply checkbox-sm;
+  }
 
-.checkbox-size-md {
-  @apply checkbox-md;
-}
+  .checkbox-size-md {
+    @apply checkbox-md;
+  }
 
-.checkbox-size-lg {
-  @apply checkbox-lg;
-}
+  .checkbox-size-lg {
+    @apply checkbox-lg;
+  }
 
-.checkbox-size-xl {
-  @apply checkbox-xl;
+  .checkbox-size-xl {
+    @apply checkbox-xl;
+  }
 }

@@ -61,4 +61,18 @@ describe('<Tabs />', () => {
     fireEvent.keyDown(secondTab, { key: 'Home' });
     expect(handleChange).toHaveBeenLastCalledWith('tab1');
   });
+
+  it('links tab and tabpanel via ARIA attributes, uses roving tabIndex, and reverses layout for position="bottom"', () => {
+    const { container } = render(<Tabs items={items} position='bottom' />);
+    expect(container.firstChild).toHaveClass('flex', 'flex-col-reverse');
+
+    const tab1 = screen.getByRole('tab', { name: 'Tab One' });
+    const tab2 = screen.getByRole('tab', { name: 'Tab Two' });
+    const panel = screen.getByRole('tabpanel');
+
+    expect(tab1).toHaveAttribute('tabindex', '0');
+    expect(tab2).toHaveAttribute('tabindex', '-1');
+    expect(tab1).toHaveAttribute('aria-controls', panel.id);
+    expect(panel).toHaveAttribute('aria-labelledby', tab1.id);
+  });
 });

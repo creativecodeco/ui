@@ -1,4 +1,4 @@
-import type { SizeType } from '@/types';
+import type { SafeHtmlProps, SizeType } from '@/types';
 import type { IconType } from 'react-icons';
 
 export interface TabItem {
@@ -9,7 +9,7 @@ export interface TabItem {
   icon?: IconType;
 }
 
-export interface TabsType {
+export interface TabsType extends SafeHtmlProps<HTMLDivElement, 'onChange'> {
   items: TabItem[];
   activeId?: string;
   onChange?: (id: string) => void;

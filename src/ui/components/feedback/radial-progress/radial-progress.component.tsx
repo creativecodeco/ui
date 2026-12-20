@@ -1,19 +1,25 @@
 import cls from 'classnames';
 
 import type { RadialProgressType } from '@/types';
-import { sanitizeCssLength } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeCssLength } from '@/utils';
 
 const RadialProgress = ({
+  ref,
   value,
   size,
   thickness,
   color,
+  ariaLabel,
+  ariaLabelledBy,
   children,
-  className
+  className,
+  style: userStyle,
+  ...restProps
 }: RadialProgressType) => {
   const safeValue = Number.isFinite(value) ? value : 0;
   const clampedValue = Math.min(100, Math.max(0, safeValue));
   const style: React.CSSProperties & Record<string, string | number> = {
+    ...userStyle,
     '--value': clampedValue
   };
 
@@ -29,7 +35,11 @@ const RadialProgress = ({
 
   return (
     <div
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       role='progressbar'
+      aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? 'Progress')}
+      aria-labelledby={ariaLabelledBy}
       aria-valuenow={clampedValue}
       aria-valuemin={0}
       aria-valuemax={100}

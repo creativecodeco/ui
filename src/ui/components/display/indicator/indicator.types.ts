@@ -1,4 +1,4 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
 export type IndicatorPositionType =
   | 'top-start'
@@ -11,7 +11,10 @@ export type IndicatorPositionType =
   | 'bottom-center'
   | 'bottom-end';
 
-export interface IndicatorType {
+export interface IndicatorType extends SafeHtmlProps<
+  HTMLDivElement,
+  'children' | 'content' | 'color'
+> {
   /** Target child element */
   children: React.ReactNode;
   /** Content inside the indicator badge/dot */

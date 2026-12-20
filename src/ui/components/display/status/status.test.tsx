@@ -23,7 +23,7 @@ describe('<Status />', () => {
     expect(screen.getByRole('status')).toHaveClass(
       'status-warning',
       'status-lg',
-      'animate-bounce'
+      'motion-safe:animate-bounce'
     );
   });
 });

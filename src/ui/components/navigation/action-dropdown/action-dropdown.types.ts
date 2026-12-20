@@ -1,4 +1,4 @@
-import type { ColorButtonType, SizeType } from '@/types';
+import type { ColorButtonType, SafeHtmlProps, SizeType } from '@/types';
 
 export type ActionDropdownPositionType = 'top' | 'bottom' | 'left' | 'right';
 export type ActionDropdownAlignType = 'start' | 'center' | 'end';
@@ -16,7 +16,10 @@ export interface ActionDropdownItemType {
   disabled?: boolean;
 }
 
-export interface ActionDropdownType {
+export interface ActionDropdownType extends SafeHtmlProps<
+  HTMLDivElement,
+  'children' | 'color'
+> {
   /** Trigger button label or custom element */
   label: React.ReactNode;
   /** List of menu items */

@@ -70,4 +70,31 @@ describe('<Modal />', () => {
     expect(container.querySelector('.modal')).toHaveClass('modal-bottom');
     expect(container.querySelector('.modal-box')).toHaveClass('max-w-5xl');
   });
+
+  it('links aria-labelledby to title, locks body scroll, and preserves input focus on re-render', () => {
+    const { rerender, unmount } = render(
+      <Modal isOpen={true} onClose={() => {}} title='Confirm Action'>
+        <input aria-label='Modal input' />
+      </Modal>
+    );
+    const dialog = screen.getByRole('dialog');
+    const titleId = dialog.getAttribute('aria-labelledby');
+    expect(titleId).toBeTruthy();
+    expect(screen.getByText('Confirm Action')).toHaveAttribute('id', titleId);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    const input = screen.getByLabelText('Modal input');
+    input.focus();
+    expect(input).toHaveFocus();
+
+    rerender(
+      <Modal isOpen={true} onClose={() => {}} title='Confirm Action'>
+        <input aria-label='Modal input' />
+      </Modal>
+    );
+    expect(input).toHaveFocus();
+
+    unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
 });

@@ -118,7 +118,7 @@ describe('Security regression suite', () => {
     const { container } = render(
       <Otp length={100_000} label='Code' onChange={onChange} />
     );
-    expect(container.querySelectorAll('.otp span')).toHaveLength(32);
+    expect(container.querySelectorAll('.otp span')).toHaveLength(8);
 
     const input = screen.getByLabelText('Code');
     expect(input).toHaveAttribute('spellcheck', 'false');

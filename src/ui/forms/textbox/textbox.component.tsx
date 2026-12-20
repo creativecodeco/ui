@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useId, useImperativeHandle, useRef } from 'react';
 import cls from 'classnames';
 
 import type { TextBoxRef, TextBoxType } from '@/types';
@@ -20,6 +20,8 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
       leftIcon: LeftIcon,
       rightIcon: RightIcon,
       rightButton,
+      rightButtonLabel = 'Input action',
+      onRightButtonClick,
       onClick,
       formAction,
       className,
@@ -27,8 +29,11 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
     },
     ref
   ) => {
+    const generatedId = useId();
     const inputRef = useRef<HTMLInputElement>(null);
-    const inputId = id ?? name;
+    const inputId = id ?? (name || generatedId);
+    const errorId = `${inputId}-error`;
+    const hasError = Boolean(isError || error);
     const {
       dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
       ...safeOtherProps
@@ -42,22 +47,20 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
         ? sanitizeUrl(formAction, '') || undefined
         : formAction;
 
-    useImperativeHandle(ref, () => inputRef.current as TextBoxRef);
+    useImperativeHandle(ref, () => inputRef.current as TextBoxRef, []);
 
     return (
-      <label
-        htmlFor={inputId}
-        className='form-control w-full flex flex-row gap-2'
-      >
+      <div className='form-control w-full'>
         {label && (
-          <div className='label'>
+          <label htmlFor={inputId} className='label'>
             <span className='label-text'>{label}</span>
-          </div>
+          </label>
         )}
-        <div className='relative'>
+        <div className='relative w-full'>
           {LeftIcon && (
             <LeftIcon
-              className={cls('textbox-left-icon', {
+              aria-hidden='true'
+              className={cls('textbox-left-icon pointer-events-none', {
                 [`textbox-left-icon-size-${size}`]: size,
                 'cursor-not-allowed': disabled
               })}
@@ -70,43 +73,64 @@ const TextBox = forwardRef<TextBoxRef, TextBoxType>(
             name={name}
             data-testid={testId}
             formAction={safeFormAction}
+            aria-invalid={hasError || undefined}
+            aria-describedby={hasError && error ? errorId : undefined}
             onClick={(e) => !disabled && !readOnly && onClick?.(e)}
-            className={cls(
-              'input input-bordered w-full',
-              `textbox-size-${size}`,
-              className,
-              {
-                'input-ghost': ghost,
-                'input-error': isError,
-                'textbox-with-left-icon': LeftIcon,
-                'textbox-with-right-icon': RightIcon,
-                [`textbox-color-${color}`]: !isError && color
-              }
-            )}
+            className={cls('input w-full', `textbox-size-${size}`, className, {
+              'input-ghost': ghost,
+              'input-error': hasError,
+              'textbox-with-left-icon': LeftIcon,
+              'textbox-with-right-icon': RightIcon,
+              [`textbox-color-${color}`]: !hasError && color
+            })}
             disabled={disabled}
             readOnly={readOnly}
           />
-          {RightIcon && (
-            <RightIcon
-              className={cls('textbox-right-icon', {
-                [`textbox-right-icon-size-${size}`]: size,
-                'cursor-pointer': !disabled && !readOnly && rightButton,
-                'cursor-not-allowed': disabled
-              })}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (rightButton && !disabled && !readOnly) {
-                  inputRef.current?.click();
-                }
-              }}
-            />
-          )}
+          {RightIcon &&
+            (rightButton ? (
+              <button
+                type='button'
+                aria-label={rightButtonLabel}
+                disabled={Boolean(disabled || readOnly)}
+                className={cls(
+                  'textbox-right-icon flex items-center justify-center bg-transparent border-0 p-0',
+                  {
+                    [`textbox-right-icon-size-${size}`]: size,
+                    'cursor-pointer': !disabled && !readOnly,
+                    'cursor-not-allowed opacity-50': disabled
+                  }
+                )}
+                onClick={(e) => {
+                  if (disabled || readOnly) return;
+                  if (onRightButtonClick) {
+                    onRightButtonClick(e);
+                  } else {
+                    inputRef.current?.click();
+                  }
+                }}
+              >
+                <RightIcon aria-hidden='true' />
+              </button>
+            ) : (
+              <RightIcon
+                aria-hidden='true'
+                className={cls('textbox-right-icon pointer-events-none', {
+                  [`textbox-right-icon-size-${size}`]: size,
+                  'cursor-not-allowed': disabled
+                })}
+              />
+            ))}
         </div>
-        {isError && <p className='text-error flex items-center'>{error}</p>}
-      </label>
+        {hasError && error && (
+          <p id={errorId} role='alert' className='text-xs text-error mt-1'>
+            {error}
+          </p>
+        )}
+      </div>
     );
   }
 );
+
+TextBox.displayName = 'TextBox';
 
 export default TextBox;

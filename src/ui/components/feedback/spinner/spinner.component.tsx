@@ -1,16 +1,21 @@
 import cls from 'classnames';
 
 import type { SpinnerType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Spinner = ({
+  ref,
   size = 'md',
   color,
   variant = 'spinner',
-  className
+  className,
+  ...restProps
 }: SpinnerType) => {
   return (
     <output
       aria-label='loading'
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('loading', className, {
         'loading-spinner': variant === 'spinner',
         'loading-dots': variant === 'dots',

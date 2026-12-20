@@ -1,3 +1,5 @@
+import type { SafeHtmlProps } from '@/types';
+
 export type MaskShapeType =
   | 'squircle'
   | 'heart'
@@ -15,7 +17,7 @@ export type MaskShapeType =
   | 'triangle-3'
   | 'triangle-4';
 
-export interface MaskType {
+export interface MaskType extends SafeHtmlProps<HTMLElement, 'children'> {
   /** Mask shape geometry */
   shape?: MaskShapeType;
   /** Image URL source */

@@ -1,22 +1,29 @@
 import cls from 'classnames';
 
 import type { StepsType } from '@/types';
+import { omitUnsafeHtmlProps } from '@/utils';
 
 const Steps = ({
+  ref,
   items = [],
   activeStep = 0,
   vertical = false,
-  className
+  className,
+  ...restProps
 }: StepsType) => {
   return (
-    <ul
+    <ol
+      aria-label='Progress steps'
+      {...omitUnsafeHtmlProps(restProps)}
+      ref={ref}
       className={cls('steps overflow-x-auto', className, {
         'steps-vertical': vertical,
         'steps-horizontal': !vertical
       })}
     >
       {items.map((item, index) => {
-        const isPrimary = item.color === 'primary' || index <= activeStep;
+        const isPrimary =
+          item.color === 'primary' || (!item.color && index <= activeStep);
         return (
           <li
             key={
@@ -43,7 +50,7 @@ const Steps = ({
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 };
 

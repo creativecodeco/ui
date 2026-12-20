@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import cls from 'classnames';
 
 import type { TextAreaType } from '@/types';
@@ -20,6 +20,11 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaType>(
     },
     ref
   ) => {
+    const generatedId = useId();
+    const textareaId = id ?? generatedId;
+    const errorId = `${textareaId}-error`;
+    const hasError = Boolean(isError || error);
+
     const {
       dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
       ...safeRestProps
@@ -28,26 +33,27 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaType>(
     return (
       <div className='form-control w-full'>
         {label && (
-          <label className='label' htmlFor={id}>
+          <label className='label' htmlFor={textareaId}>
             <span className='label-text'>{label}</span>
           </label>
         )}
         <textarea
           {...(safeRestProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
           ref={ref}
-          id={id}
+          id={textareaId}
           rows={rows}
-          aria-invalid={Boolean(isError || error) || undefined}
+          aria-invalid={hasError || undefined}
+          aria-describedby={error ? errorId : undefined}
           className={cls('textarea w-full', className, {
-            'textarea-bordered': bordered && !ghost,
+            'border-0': !bordered && !ghost,
             'textarea-ghost': ghost,
             [`textarea-${color}`]: Boolean(color),
             [`textarea-${size}`]: Boolean(size),
-            'textarea-error': Boolean(isError || error)
+            'textarea-error': hasError
           })}
         />
         {error && (
-          <span role='alert' className='text-xs text-error mt-1'>
+          <span id={errorId} role='alert' className='text-xs text-error mt-1'>
             {error}
           </span>
         )}

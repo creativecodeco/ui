@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import Table from './table.component';
@@ -52,5 +52,64 @@ describe('<Table />', () => {
       'table-pin-cols'
     );
     expect(container.querySelector('tbody tr')).not.toHaveClass('row-hover');
+  });
+
+  it('supports caption, sortable headers, emptyMessage, loading skeleton, and clickable rows', () => {
+    const onSort = jest.fn();
+    const onRowClick = jest.fn();
+    const sortableColumns = [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'role', header: 'Role' }
+    ];
+
+    const { rerender, container } = render(
+      <Table
+        columns={sortableColumns}
+        data={data}
+        caption='Team members'
+        ariaLabel='Members table'
+        sortKey='name'
+        sortDirection='asc'
+        onSort={onSort}
+        onRowClick={onRowClick}
+      />
+    );
+
+    expect(
+      screen.getByRole('region', { name: 'Members table' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Team members')).toBeInTheDocument();
+
+    const nameHeader = screen.getByRole('columnheader', { name: /Name/ });
+    expect(nameHeader).toHaveAttribute('scope', 'col');
+    expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }));
+    expect(onSort).toHaveBeenCalledWith('name');
+
+    const firstRow = screen.getByText('Alice').closest('tr');
+    fireEvent.click(firstRow as HTMLTableRowElement);
+    expect(onRowClick).toHaveBeenCalledWith(data[0], 0);
+
+    fireEvent.keyDown(firstRow as HTMLTableRowElement, { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+
+    rerender(
+      <Table
+        columns={sortableColumns}
+        data={[]}
+        emptyMessage='No team members found'
+      />
+    );
+    expect(screen.getByText('No team members found')).toBeInTheDocument();
+
+    rerender(
+      <Table columns={sortableColumns} data={[]} loading loadingRows={2} />
+    );
+    expect(container.querySelector('table')).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(4);
   });
 });

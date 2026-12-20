@@ -42,4 +42,23 @@ describe('<Calendar />', () => {
     render(<Calendar />);
     expect(screen.getByRole('group', { name: 'Calendar' })).toBeInTheDocument();
   });
+
+  it('syncs displayed month when external value prop changes and supports locale & keyboard nav', () => {
+    const { rerender } = render(<Calendar value='2026-03-10' locale='en-US' />);
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(7);
+    expect(screen.getByText('March 2026')).toBeInTheDocument();
+
+    const day10 = screen.getByRole('button', { name: '10' });
+    day10.focus();
+    fireEvent.keyDown(day10, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: '11' })).toHaveFocus();
+
+    rerender(<Calendar value='2026-07-04' locale='en-US' />);
+    expect(screen.getByText('July 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '4' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
 });

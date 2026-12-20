@@ -1,23 +1,43 @@
 import cls from 'classnames';
 
 import type { MaskType } from '@/types';
-import { sanitizeMediaUrl } from '@/utils';
+import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const Mask = ({
+  ref,
   shape = 'squircle',
   src,
-  alt = 'Masked image',
+  alt = '',
   children,
-  className
+  className,
+  ...restProps
 }: MaskType) => {
-  const maskClass = cls('mask', `mask-${shape}`, className);
+  const shapeClass = shape === 'square' ? 'rounded-none' : `mask-${shape}`;
+  const maskClass = cls('mask', shapeClass, className);
   const safeSrc = src ? sanitizeMediaUrl(src, '') : '';
+  const safeRestProps = omitUnsafeHtmlProps(restProps);
 
   if (safeSrc) {
-    return <img src={safeSrc} alt={alt} className={maskClass} />;
+    return (
+      <img
+        {...safeRestProps}
+        ref={ref as React.Ref<HTMLImageElement>}
+        src={safeSrc}
+        alt={alt}
+        className={maskClass}
+      />
+    );
   }
 
-  return <div className={maskClass}>{children}</div>;
+  return (
+    <div
+      {...safeRestProps}
+      ref={ref as React.Ref<HTMLDivElement>}
+      className={maskClass}
+    >
+      {children}
+    </div>
+  );
 };
 
 export default Mask;

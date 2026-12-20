@@ -44,7 +44,7 @@ describe('<Badge />', () => {
   it('Color primary', () => {
     const { container } = render(<Badge color='primary'>Badge</Badge>);
 
-    expect(container.querySelector('div')?.className).toEqual(
+    expect(container.querySelector('span')?.className).toEqual(
       'badge badge-color-primary'
     );
   });
@@ -52,7 +52,7 @@ describe('<Badge />', () => {
   it('Size lg', () => {
     const { container } = render(<Badge size='lg'>Badge</Badge>);
 
-    expect(container.querySelector('div')?.className).toEqual(
+    expect(container.querySelector('span')?.className).toEqual(
       'badge badge-size-lg'
     );
   });
@@ -60,7 +60,7 @@ describe('<Badge />', () => {
   it('Outline', () => {
     const { container } = render(<Badge outline>Badge</Badge>);
 
-    expect(container.querySelector('div')?.className).toEqual(
+    expect(container.querySelector('span')?.className).toEqual(
       'badge badge-outline'
     );
   });
@@ -72,7 +72,7 @@ describe('<Badge />', () => {
       </Badge>
     );
 
-    expect(container.querySelector('div')?.className).toEqual(
+    expect(container.querySelector('span')?.className).toEqual(
       'badge badge-primary badge-outline'
     );
   });
@@ -83,7 +83,7 @@ describe('<Badge />', () => {
         Soft
       </Badge>
     );
-    expect(softContainer.querySelector('div')?.className).toEqual(
+    expect(softContainer.querySelector('span')?.className).toEqual(
       'badge badge-primary badge-soft badge-size-xl'
     );
 
@@ -92,14 +92,14 @@ describe('<Badge />', () => {
         Dash
       </Badge>
     );
-    expect(dashContainer.querySelector('div')?.className).toEqual(
+    expect(dashContainer.querySelector('span')?.className).toEqual(
       'badge badge-neutral badge-dash'
     );
 
     const { container: ghostContainer } = render(
       <Badge variant='ghost'>Ghost</Badge>
     );
-    expect(ghostContainer.querySelector('div')?.className).toEqual(
+    expect(ghostContainer.querySelector('span')?.className).toEqual(
       'badge badge-ghost'
     );
   });

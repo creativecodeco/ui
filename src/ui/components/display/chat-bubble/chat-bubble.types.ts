@@ -1,6 +1,6 @@
-import type { ColorType } from '@/types';
+import type { ColorType, SafeHtmlProps } from '@/types';
 
-export interface ChatBubbleType {
+export interface ChatBubbleType extends SafeHtmlProps<HTMLDivElement, 'color'> {
   /** Message text or element */
   message: React.ReactNode;
   /** Alignment position (start = left, end = right) */

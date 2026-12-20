@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Carousel from './carousel.component';
 
@@ -37,5 +37,36 @@ describe('<Carousel />', () => {
     const carousel = container.querySelector('.carousel');
     expect(carousel).toHaveClass('carousel-start', 'carousel-horizontal');
     expect(container.querySelector('.carousel-item')).toHaveClass('w-full');
+  });
+
+  it('supports controls, indicators, ARIA carousel semantics, and keyboard navigation', () => {
+    const onSlideChange = jest.fn();
+    render(
+      <Carousel
+        items={items}
+        ariaLabel='Featured photos'
+        showControls
+        showIndicators
+        onSlideChange={onSlideChange}
+      />
+    );
+
+    const region = screen.getByRole('region', { name: 'Featured photos' });
+    expect(region).toHaveAttribute('aria-roledescription', 'carousel');
+    expect(
+      screen.getByRole('group', { name: 'Slide 1 of 2' })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    expect(onSlideChange).toHaveBeenLastCalledWith(1);
+    expect(
+      screen.getByRole('button', { name: 'Go to slide 2' })
+    ).toHaveAttribute('aria-current', 'true');
+
+    fireEvent.keyDown(region, { key: 'ArrowLeft' });
+    expect(onSlideChange).toHaveBeenLastCalledWith(0);
+
+    fireEvent.keyDown(region, { key: 'End' });
+    expect(onSlideChange).toHaveBeenLastCalledWith(1);
   });
 });

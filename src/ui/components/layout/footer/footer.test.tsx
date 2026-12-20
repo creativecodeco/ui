@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Footer from './footer.component';
 
@@ -35,5 +35,42 @@ describe('<Footer />', () => {
       'footer-center',
       'footer-vertical'
     );
+  });
+
+  it('renders action-only items as buttons, links nav via aria-labelledby, and secures target="_blank"', () => {
+    const onPolicyClick = jest.fn();
+    render(
+      <Footer
+        sections={[
+          {
+            id: 'legal',
+            title: 'Legal',
+            links: [
+              {
+                id: 'ext',
+                label: 'Terms',
+                href: 'https://example.com/terms',
+                target: '_blank'
+              },
+              {
+                id: 'btn',
+                label: 'Cookie Settings',
+                onClick: onPolicyClick
+              }
+            ]
+          }
+        ]}
+      />
+    );
+
+    expect(
+      screen.getByRole('navigation', { name: 'Legal' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie Settings' }));
+    expect(onPolicyClick).toHaveBeenCalledTimes(1);
   });
 });
