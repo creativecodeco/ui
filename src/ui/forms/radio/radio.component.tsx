@@ -45,7 +45,6 @@ const Radio = forwardRef<RadioRef, RadioType>(
         data-testid={name}
         type='radio'
         value={value}
-        aria-invalid={hasError || undefined}
         aria-describedby={hasError && error ? errorId : undefined}
         className={cls('radio', className, {
           [`radio-color-${color}`]: color,

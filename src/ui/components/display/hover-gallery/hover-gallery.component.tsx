@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import cls from 'classnames';
 
 import type { HoverGalleryType } from '@/types';
-import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
+import { mergeRefs, omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const HoverGallery = ({
   ref,
@@ -19,41 +19,50 @@ const HoverGallery = ({
     .filter((image) => Boolean(image.safeSrc));
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const figureRef = useRef<HTMLElement>(null);
   const count = safeImages.length;
 
-  const cycleNext = () => {
-    if (count > 1) {
-      setActiveIndex((prev) => (prev + 1) % count);
+  useEffect(() => {
+    const node = figureRef.current;
+    if (!node || count <= 1) {
+      return;
     }
-  };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (count <= 1) return;
-    if (
-      event.key === 'ArrowRight' ||
-      event.key === 'Enter' ||
-      event.key === ' '
-    ) {
-      event.preventDefault();
+    const handleClick = () => {
       setActiveIndex((prev) => (prev + 1) % count);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + count) % count);
-    }
-  };
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === 'ArrowRight' ||
+        event.key === 'Enter' ||
+        event.key === ' '
+      ) {
+        event.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % count);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + count) % count);
+      }
+    };
+
+    node.addEventListener('click', handleClick);
+    node.addEventListener('keydown', handleKeyDown);
+    return () => {
+      node.removeEventListener('click', handleClick);
+      node.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [count]);
 
   return (
     <figure
       {...omitUnsafeHtmlProps(restProps)}
-      ref={ref}
-      tabIndex={count > 1 ? 0 : undefined}
+      ref={mergeRefs(figureRef, ref)}
       aria-label={
         count > 1
           ? `Image gallery, showing image ${activeIndex + 1} of ${count}`
           : undefined
       }
-      onClick={cycleNext}
-      onKeyDown={handleKeyDown}
       data-active-index={activeIndex}
       className={cls('hover-gallery', className)}
     >

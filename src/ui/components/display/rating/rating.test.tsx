@@ -32,7 +32,7 @@ describe('<Rating />', () => {
 
   it('respects readonly state', () => {
     const handleChange = jest.fn();
-    const { container } = render(
+    const { container, getByRole } = render(
       <Rating
         value={3}
         readonly
@@ -43,7 +43,7 @@ describe('<Rating />', () => {
     const inputs = container.querySelectorAll('input[type="radio"]');
     fireEvent.click(inputs[1]);
     expect(handleChange).not.toHaveBeenCalled();
-    expect(inputs[1]).toHaveAttribute('aria-readonly', 'true');
+    expect(getByRole('radiogroup')).toHaveAttribute('aria-readonly', 'true');
     expect(inputs[1]).not.toBeDisabled();
   });
 

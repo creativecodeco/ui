@@ -24,11 +24,18 @@ const Status = ({
     className
   );
 
+  const hasLabel = Boolean(label);
+  const indicatorRestProps = hasLabel ? {} : safeRestProps;
+  const pingRef = hasLabel ? undefined : (ref as React.Ref<HTMLDivElement>);
+  const outputRef = hasLabel
+    ? undefined
+    : (ref as React.Ref<HTMLOutputElement>);
+
   const indicator =
     animate === 'ping' ? (
       <div
-        {...(!label ? safeRestProps : {})}
-        ref={!label ? (ref as React.Ref<HTMLDivElement>) : undefined}
+        {...indicatorRestProps}
+        ref={pingRef}
         className='inline-grid *:[grid-area:1/1]'
       >
         <div
@@ -38,13 +45,12 @@ const Status = ({
             [`status-${size}`]: Boolean(size)
           })}
         />
-        <div role='status' aria-label={ariaLabel} className={statusClasses} />
+        <output aria-label={ariaLabel} className={statusClasses} />
       </div>
     ) : (
-      <span
-        {...(!label ? safeRestProps : {})}
-        ref={!label ? (ref as React.Ref<HTMLSpanElement>) : undefined}
-        role='status'
+      <output
+        {...indicatorRestProps}
+        ref={outputRef}
         aria-label={ariaLabel}
         className={statusClasses}
       />

@@ -7,10 +7,7 @@ export interface CarouselItemType {
   alt?: string;
 }
 
-export interface CarouselType extends SafeHtmlProps<
-  HTMLDivElement,
-  'children'
-> {
+export interface CarouselType extends SafeHtmlProps<HTMLElement, 'children'> {
   /** Carousel items */
   items?: CarouselItemType[];
   /** Custom children elements */

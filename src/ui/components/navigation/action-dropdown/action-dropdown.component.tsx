@@ -40,12 +40,13 @@ const ActionDropdown = ({
     if (enabledIndices.length === 0) return;
 
     const currentPos = enabledIndices.indexOf(startIndex);
-    const nextPos =
-      currentPos === -1
-        ? step === 1
-          ? 0
-          : enabledIndices.length - 1
-        : (currentPos + step + enabledIndices.length) % enabledIndices.length;
+    let nextPos: number;
+    if (currentPos === -1) {
+      nextPos = step === 1 ? 0 : enabledIndices.length - 1;
+    } else {
+      nextPos =
+        (currentPos + step + enabledIndices.length) % enabledIndices.length;
+    }
     itemRefs.current[enabledIndices[nextPos]]?.focus();
   };
 

@@ -1,7 +1,7 @@
 import { isValidElement } from 'react';
 import cls from 'classnames';
 
-import type { TableType } from '@/types';
+import type { TableColumn, TableType } from '@/types';
 import { omitUnsafeHtmlProps } from '@/utils';
 
 const isRenderableCell = (value: unknown): value is React.ReactNode =>
@@ -36,6 +36,51 @@ const getAriaSort = (
   return 'none';
 };
 
+const getSortIndicator = (
+  isSorted: boolean,
+  sortDirection?: 'asc' | 'desc'
+): string => {
+  if (!isSorted) {
+    return '↕';
+  }
+  if (sortDirection === 'asc') {
+    return '▲';
+  }
+  if (sortDirection === 'desc') {
+    return '▼';
+  }
+  return '↕';
+};
+
+const getRowKey = <T extends Record<string, unknown>>(
+  row: T,
+  rowIndex: number
+): string | number => {
+  const rawId = Object.hasOwn(row, 'id') ? row.id : undefined;
+  if (typeof rawId === 'string' || typeof rawId === 'number') {
+    return rawId;
+  }
+
+  const rawKey = Object.hasOwn(row, 'key') ? row.key : undefined;
+  if (typeof rawKey === 'string' || typeof rawKey === 'number') {
+    return rawKey;
+  }
+
+  return `row-${rowIndex}`;
+};
+
+const renderCellContent = <T extends Record<string, unknown>>(
+  col: TableColumn<T>,
+  row: T,
+  rowIndex: number
+): React.ReactNode => {
+  if (col.render) {
+    return col.render(row, rowIndex);
+  }
+  const cellValue = Object.hasOwn(row, col.key) ? row[col.key] : undefined;
+  return isRenderableCell(cellValue) ? cellValue : null;
+};
+
 const Table = <T extends Record<string, unknown>>({
   ref,
   columns,
@@ -62,13 +107,78 @@ const Table = <T extends Record<string, unknown>>({
     ? Math.max(1, Math.min(Math.floor(loadingRows), 20))
     : 3;
 
+  const skeletonRowIds = Array.from(
+    { length: safeLoadingRows },
+    (_, idx) => `skeleton-row-${idx + 1}`
+  );
+
+  const renderTableBody = (): React.ReactNode => {
+    if (loading) {
+      return skeletonRowIds.map((skeletonId) => (
+        <tr key={skeletonId}>
+          {columns.map((col) => (
+            <td key={col.key} className={col.className}>
+              <div className='skeleton h-4 w-full' />
+            </td>
+          ))}
+        </tr>
+      ));
+    }
+
+    if (data.length === 0 && emptyMessage !== undefined) {
+      return (
+        <tr>
+          <td
+            colSpan={Math.max(columns.length, 1)}
+            className='text-center py-6 text-base-content/70'
+          >
+            {emptyMessage}
+          </td>
+        </tr>
+      );
+    }
+
+    return data.map((row, rowIndex) => {
+      const rowKey = getRowKey(row, rowIndex);
+
+      const handleRowKeyDown = onRowClick
+        ? (event: React.KeyboardEvent<HTMLTableRowElement>) => {
+            if (
+              event.target === event.currentTarget &&
+              (event.key === 'Enter' || event.key === ' ')
+            ) {
+              event.preventDefault();
+              onRowClick(row, rowIndex);
+            }
+          }
+        : undefined;
+
+      return (
+        <tr
+          key={rowKey}
+          tabIndex={onRowClick ? 0 : undefined}
+          onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
+          onKeyDown={handleRowKeyDown}
+          className={cls({
+            'row-hover': hover,
+            'cursor-pointer': Boolean(onRowClick)
+          })}
+        >
+          {columns.map((col) => (
+            <td key={col.key} className={col.className}>
+              {renderCellContent(col, row, rowIndex)}
+            </td>
+          ))}
+        </tr>
+      );
+    });
+  };
+
   return (
-    <div
+    <section
       {...omitUnsafeHtmlProps(restProps)}
       ref={ref}
       className='overflow-x-auto'
-      tabIndex={0}
-      role={ariaLabel ? 'region' : undefined}
       aria-label={ariaLabel}
     >
       <table
@@ -95,13 +205,7 @@ const Table = <T extends Record<string, unknown>>({
                 isSorted,
                 sortDirection
               );
-              const sortIndicator = isSorted
-                ? sortDirection === 'asc'
-                  ? '▲'
-                  : sortDirection === 'desc'
-                    ? '▼'
-                    : '↕'
-                : '↕';
+              const sortIndicator = getSortIndicator(isSorted, sortDirection);
 
               return (
                 <th
@@ -129,83 +233,9 @@ const Table = <T extends Record<string, unknown>>({
             })}
           </tr>
         </thead>
-        <tbody>
-          {loading ? (
-            Array.from({ length: safeLoadingRows }).map((_, rowIdx) => (
-              <tr key={`skeleton-row-${rowIdx}`} aria-hidden='true'>
-                {columns.map((col) => (
-                  <td key={col.key} className={col.className}>
-                    <div className='skeleton h-4 w-full' />
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : data.length === 0 && emptyMessage !== undefined ? (
-            <tr>
-              <td
-                colSpan={Math.max(columns.length, 1)}
-                className='text-center py-6 text-base-content/70'
-              >
-                {emptyMessage}
-              </td>
-            </tr>
-          ) : (
-            data.map((row, rowIndex) => {
-              const rawId = Object.hasOwn(row, 'id') ? row.id : undefined;
-              const rawKey = Object.hasOwn(row, 'key') ? row.key : undefined;
-              const rowKey =
-                typeof rawId === 'string' || typeof rawId === 'number'
-                  ? rawId
-                  : typeof rawKey === 'string' || typeof rawKey === 'number'
-                    ? rawKey
-                    : `row-${rowIndex}`;
-
-              const handleRowKeyDown = onRowClick
-                ? (event: React.KeyboardEvent<HTMLTableRowElement>) => {
-                    if (
-                      event.target === event.currentTarget &&
-                      (event.key === 'Enter' || event.key === ' ')
-                    ) {
-                      event.preventDefault();
-                      onRowClick(row, rowIndex);
-                    }
-                  }
-                : undefined;
-
-              return (
-                <tr
-                  key={rowKey}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={
-                    onRowClick ? () => onRowClick(row, rowIndex) : undefined
-                  }
-                  onKeyDown={handleRowKeyDown}
-                  className={cls({
-                    'row-hover': hover,
-                    'cursor-pointer': Boolean(onRowClick)
-                  })}
-                >
-                  {columns.map((col) => {
-                    const cellValue = Object.hasOwn(row, col.key)
-                      ? row[col.key]
-                      : undefined;
-                    return (
-                      <td key={col.key} className={col.className}>
-                        {col.render
-                          ? col.render(row, rowIndex)
-                          : isRenderableCell(cellValue)
-                            ? cellValue
-                            : null}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })
-          )}
-        </tbody>
+        <tbody>{renderTableBody()}</tbody>
       </table>
-    </div>
+    </section>
   );
 };
 

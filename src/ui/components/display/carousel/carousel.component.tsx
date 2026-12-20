@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import cls from 'classnames';
 
 import type { CarouselType } from '@/types';
-import { omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
+import { mergeRefs, omitUnsafeHtmlProps, sanitizeMediaUrl } from '@/utils';
 
 const Carousel = ({
   ref,
@@ -19,63 +19,70 @@ const Carousel = ({
   ...restProps
 }: CarouselType) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const slideRefs = useRef<(HTMLFieldSetElement | null)[]>([]);
   const itemCount = items?.length ?? 0;
 
-  const goToSlide = (nextIndex: number) => {
-    if (itemCount === 0) {
+  const goToSlide = useCallback(
+    (nextIndex: number) => {
+      if (itemCount === 0) {
+        return;
+      }
+
+      const wrappedIndex = ((nextIndex % itemCount) + itemCount) % itemCount;
+      setActiveIndex(wrappedIndex);
+      onSlideChange?.(wrappedIndex);
+
+      const targetSlide = slideRefs.current[wrappedIndex];
+      if (targetSlide && typeof targetSlide.scrollIntoView === 'function') {
+        targetSlide.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+          inline: 'nearest'
+        });
+      }
+    },
+    [itemCount, onSlideChange]
+  );
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || itemCount <= 1) {
       return;
     }
 
-    const wrappedIndex = ((nextIndex % itemCount) + itemCount) % itemCount;
-    setActiveIndex(wrappedIndex);
-    onSlideChange?.(wrappedIndex);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
+      const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft';
 
-    const targetSlide = slideRefs.current[wrappedIndex];
-    if (targetSlide && typeof targetSlide.scrollIntoView === 'function') {
-      targetSlide.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'nearest'
-      });
-    }
-  };
+      if (event.key === nextKey) {
+        event.preventDefault();
+        goToSlide(activeIndex + 1);
+      } else if (event.key === prevKey) {
+        event.preventDefault();
+        goToSlide(activeIndex - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        goToSlide(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        goToSlide(itemCount - 1);
+      }
+    };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (itemCount <= 1) {
-      return;
-    }
-
-    const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
-    const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft';
-
-    if (event.key === nextKey) {
-      event.preventDefault();
-      goToSlide(activeIndex + 1);
-    } else if (event.key === prevKey) {
-      event.preventDefault();
-      goToSlide(activeIndex - 1);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      goToSlide(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      goToSlide(itemCount - 1);
-    }
-  };
+    node.addEventListener('keydown', handleKeyDown);
+    return () => node.removeEventListener('keydown', handleKeyDown);
+  }, [activeIndex, goToSlide, itemCount, vertical]);
 
   return (
-    <div
+    <section
       {...omitUnsafeHtmlProps(restProps)}
-      ref={ref}
-      role='region'
+      ref={mergeRefs(sectionRef, ref)}
       aria-roledescription='carousel'
       aria-label={ariaLabel}
       className={cls('relative', { 'w-full': fullWidth })}
-      onKeyDown={handleKeyDown}
     >
       <div
-        tabIndex={0}
         className={cls(
           'carousel',
           {
@@ -92,15 +99,16 @@ const Carousel = ({
           ? items.map((item, index) => {
               const safeSrc = item.src ? sanitizeMediaUrl(item.src, '') : '';
               return (
-                <div
+                <fieldset
                   key={item.id ?? index}
                   ref={(el) => {
                     slideRefs.current[index] = el;
                   }}
-                  role='group'
                   aria-roledescription='slide'
                   aria-label={`Slide ${index + 1} of ${items.length}`}
-                  className={cls('carousel-item', { 'w-full': fullWidth })}
+                  className={cls('carousel-item border-0 p-0 m-0 min-w-0', {
+                    'w-full': fullWidth
+                  })}
                 >
                   {safeSrc ? (
                     <img
@@ -111,7 +119,7 @@ const Carousel = ({
                   ) : (
                     item.content
                   )}
-                </div>
+                </fieldset>
               );
             })
           : children}
@@ -160,7 +168,7 @@ const Carousel = ({
           ))}
         </div>
       ) : null}
-    </div>
+    </section>
   );
 };
 

@@ -41,13 +41,12 @@ const AvatarGroup = ({
     : sizeConfig.md;
 
   return (
-    <div
+    <fieldset
       {...omitUnsafeHtmlProps(restProps)}
       ref={ref}
-      role='group'
       aria-label={ariaLabel}
       className={cls(
-        'avatar-group rtl:space-x-reverse',
+        'avatar-group rtl:space-x-reverse border-0 p-0 m-0 min-w-0',
         resolvedSize.overlap,
         className
       )}
@@ -101,7 +100,7 @@ const AvatarGroup = ({
           </div>
         </div>
       )}
-    </div>
+    </fieldset>
   );
 };
 

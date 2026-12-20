@@ -21,13 +21,10 @@ const Diff = ({
       ref={ref}
       role='img'
       aria-label={ariaLabel}
-      tabIndex={0}
       className={cls('diff', className)}
       style={{ ...style, aspectRatio: safeAspectRatio }}
     >
-      <div className='diff-item-1' tabIndex={0}>
-        {item1}
-      </div>
+      <div className='diff-item-1'>{item1}</div>
       <div className='diff-item-2'>{item2}</div>
       <div className='diff-resizer' />
     </div>

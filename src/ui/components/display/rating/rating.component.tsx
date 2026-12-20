@@ -77,7 +77,6 @@ const Rating = ({
         checked={normalizedValue === 0}
         disabled={disabled}
         readOnly={readonly}
-        aria-readonly={readonly || undefined}
         onChange={() => handleSelect(0)}
       />
 
@@ -96,7 +95,6 @@ const Rating = ({
             checked={normalizedValue === itemValue}
             disabled={disabled}
             readOnly={readonly}
-            aria-readonly={readonly || undefined}
             onChange={() => handleSelect(itemValue)}
             className={cls('mask', `mask-${shape}`, {
               'mask-half-1': isHalf1,

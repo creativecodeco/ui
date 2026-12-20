@@ -167,55 +167,87 @@ const Dropdown = forwardRef<TextBoxRef, DropdownType>(
       [isLocked, onTextChange]
     );
 
+    const moveActiveIndex = useCallback(
+      (direction: 1 | -1) => {
+        const count = filterOptions.length;
+        if (count === 0) {
+          if (!open) {
+            setOpen(true);
+            setActiveIndex(-1);
+          }
+          return;
+        }
+
+        if (!open) {
+          setOpen(true);
+          setActiveIndex(direction === 1 ? 0 : count - 1);
+          return;
+        }
+
+        setActiveIndex((prev) => (prev + direction + count) % count);
+      },
+      [filterOptions.length, open]
+    );
+
     const handleKeyDown = useCallback(
       (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (isLocked) {
           return;
         }
 
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          if (!open) {
-            setOpen(true);
-            setActiveIndex(filterOptions.length > 0 ? 0 : -1);
-          } else if (filterOptions.length > 0) {
-            setActiveIndex((prev) => (prev + 1) % filterOptions.length);
-          }
-        } else if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          if (!open) {
-            setOpen(true);
-            setActiveIndex(
-              filterOptions.length > 0 ? filterOptions.length - 1 : -1
-            );
-          } else if (filterOptions.length > 0) {
-            setActiveIndex(
-              (prev) => (prev - 1 + filterOptions.length) % filterOptions.length
-            );
-          }
-        } else if (event.key === 'Home' && open && filterOptions.length > 0) {
-          event.preventDefault();
-          setActiveIndex(0);
-        } else if (event.key === 'End' && open && filterOptions.length > 0) {
-          event.preventDefault();
-          setActiveIndex(filterOptions.length - 1);
-        } else if (
-          event.key === 'Enter' &&
-          open &&
-          activeIndex >= 0 &&
-          activeIndex < filterOptions.length
-        ) {
-          event.preventDefault();
-          handleSelect(filterOptions[activeIndex]);
-        } else if (event.key === 'Escape' && open) {
-          event.preventDefault();
-          setOpen(false);
-          setIsFiltering(false);
-          setActiveIndex(-1);
-          setLabel(selectedOption?.label ?? '');
+        switch (event.key) {
+          case 'ArrowDown':
+            event.preventDefault();
+            moveActiveIndex(1);
+            return;
+          case 'ArrowUp':
+            event.preventDefault();
+            moveActiveIndex(-1);
+            return;
+          case 'Home':
+            if (open && filterOptions.length > 0) {
+              event.preventDefault();
+              setActiveIndex(0);
+            }
+            return;
+          case 'End':
+            if (open && filterOptions.length > 0) {
+              event.preventDefault();
+              setActiveIndex(filterOptions.length - 1);
+            }
+            return;
+          case 'Enter':
+            if (
+              open &&
+              activeIndex >= 0 &&
+              activeIndex < filterOptions.length
+            ) {
+              event.preventDefault();
+              handleSelect(filterOptions[activeIndex]);
+            }
+            return;
+          case 'Escape':
+            if (open) {
+              event.preventDefault();
+              setOpen(false);
+              setIsFiltering(false);
+              setActiveIndex(-1);
+              setLabel(selectedOption?.label ?? '');
+            }
+            return;
+          default:
+            return;
         }
       },
-      [isLocked, open, filterOptions, activeIndex, handleSelect, selectedOption]
+      [
+        isLocked,
+        moveActiveIndex,
+        open,
+        filterOptions,
+        activeIndex,
+        handleSelect,
+        selectedOption
+      ]
     );
 
     const activeOptionId =

@@ -12,7 +12,7 @@ export interface TableColumn<T> {
 
 export interface TableType<
   T extends Record<string, unknown> = Record<string, unknown>
-> extends SafeHtmlProps<HTMLDivElement> {
+> extends SafeHtmlProps<HTMLElement> {
   columns: TableColumn<T>[];
   data: T[];
   size?: SizeType;

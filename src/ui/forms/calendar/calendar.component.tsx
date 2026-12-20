@@ -126,8 +126,38 @@ const Calendar = ({
   const daysInMonth = getDaysInMonth(viewYear, viewMonth);
   const startDay = getMonthStartDay(viewYear, viewMonth);
 
-  const blankSlots = Array.from({ length: startDay }, (_, i) => i);
-  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const calendarWeeks = useMemo(() => {
+    const cells: Array<{ id: string; day: number | null }> = [
+      ...Array.from({ length: startDay }, (_, i) => ({
+        id: `${viewYear}-${viewMonth}-lead-${i}`,
+        day: null
+      })),
+      ...Array.from({ length: daysInMonth }, (_, i) => ({
+        id: formatDate(viewYear, viewMonth, i + 1),
+        day: i + 1
+      }))
+    ];
+    let trailIdx = 0;
+    while (cells.length % 7 !== 0) {
+      cells.push({
+        id: `${viewYear}-${viewMonth}-trail-${trailIdx}`,
+        day: null
+      });
+      trailIdx += 1;
+    }
+
+    const weeks: Array<{
+      id: string;
+      cells: Array<{ id: string; day: number | null }>;
+    }> = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      weeks.push({
+        id: `${viewYear}-${viewMonth}-week-${i / 7}`,
+        cells: cells.slice(i, i + 7)
+      });
+    }
+    return weeks;
+  }, [daysInMonth, startDay, viewMonth, viewYear]);
 
   const parsedMin = parseStrictDate(minDate);
   const parsedMax = parseStrictDate(maxDate);
@@ -212,54 +242,66 @@ const Calendar = ({
           ›
         </button>
       </div>
-      <div
-        role='row'
-        className='grid grid-cols-7 gap-1 text-center text-xs opacity-60 mb-1'
-      >
-        {weekdays.map((day) => (
-          <span key={day} role='columnheader'>
-            {day}
-          </span>
-        ))}
-      </div>
-      <div
+      <table
         role='grid'
         aria-label={`${monthLabel} ${viewYear}`}
-        className='grid grid-cols-7 gap-1'
+        className='w-full border-separate border-spacing-1'
       >
-        {blankSlots.map((slot) => (
-          <span key={`blank-${slot}`} aria-hidden='true' />
-        ))}
-        {days.map((day) => {
-          const dateStr = formatDate(viewYear, viewMonth, day);
-          const isSelected = value === dateStr;
-          const isToday = todayStr === dateStr;
-          const disabled = isDateDisabled(viewYear, viewMonth, day);
+        <thead>
+          <tr>
+            {weekdays.map((day) => (
+              <th
+                key={day}
+                scope='col'
+                className='text-center text-xs font-normal opacity-60 pb-1'
+              >
+                {day}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {calendarWeeks.map((week) => (
+            <tr key={week.id}>
+              {week.cells.map((cell) => {
+                if (cell.day === null) {
+                  return <td key={cell.id} className='p-0 text-center' />;
+                }
 
-          return (
-            <button
-              ref={(el) => {
-                dayRefs.current[day] = el;
-              }}
-              key={dateStr}
-              type='button'
-              title={dateStr}
-              disabled={disabled}
-              aria-pressed={isSelected}
-              aria-current={isToday ? 'date' : undefined}
-              onClick={() => !disabled && onChange?.(dateStr)}
-              onKeyDown={(e) => handleDayKeyDown(e, day)}
-              className={cls('btn btn-xs btn-square', {
-                [`btn-${color}`]: isSelected,
-                'btn-ghost': !isSelected,
-                'ring-1 ring-primary/50': isToday && !isSelected
+                const day = cell.day;
+                const dateStr = cell.id;
+                const isSelected = value === dateStr;
+                const isToday = todayStr === dateStr;
+                const disabled = isDateDisabled(viewYear, viewMonth, day);
+
+                return (
+                  <td key={dateStr} className='p-0 text-center'>
+                    <button
+                      ref={(el) => {
+                        dayRefs.current[day] = el;
+                      }}
+                      type='button'
+                      title={dateStr}
+                      disabled={disabled}
+                      aria-pressed={isSelected}
+                      aria-current={isToday ? 'date' : undefined}
+                      onClick={() => !disabled && onChange?.(dateStr)}
+                      onKeyDown={(e) => handleDayKeyDown(e, day)}
+                      className={cls('btn btn-xs btn-square', {
+                        [`btn-${color}`]: isSelected,
+                        'btn-ghost': !isSelected,
+                        'ring-1 ring-primary/50': isToday && !isSelected
+                      })}
+                    >
+                      {day}
+                    </button>
+                  </td>
+                );
               })}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

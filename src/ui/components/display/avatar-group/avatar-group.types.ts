@@ -7,7 +7,7 @@ export interface AvatarGroupItemType {
   initials?: string;
 }
 
-export interface AvatarGroupType extends SafeHtmlProps<HTMLDivElement> {
+export interface AvatarGroupType extends SafeHtmlProps<HTMLFieldSetElement> {
   /** Array of avatar item objects */
   avatars?: AvatarGroupItemType[];
   /** Maximum number of visible avatars before showing +N counter badge */
