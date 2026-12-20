@@ -15,7 +15,7 @@
     "react-hook-form",
     "storybook"
   ],
-  "version": "2.9.0",
+  "version": "2.9.1",
   "homepage": "https://github.com/creativecodeco/ui",
   "repository": {
     "type": "git",
@@ -133,9 +133,16 @@
     "lib"
   ],
   "overrides": {
+    "@eslint/config-array": {
+      "minimatch": "^3.1.5"
+    },
+    "css-what": "^8.1.0",
+    "eslint": {
+      "minimatch": "^3.1.5"
+    },
     "eslint-plugin-react": {
       "eslint": "$eslint",
-      "minimatch": "^3.1.2"
+      "minimatch": "^3.1.5"
     },
     "glob": "^15.0.8",
     "minimatch": "^11.0.18"
